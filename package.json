@@ -2,6 +2,10 @@
   "name": "en-bio-web",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "mobile"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,6 +13,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@enbio/pricing": "*",
+    "@enbio/shared": "*",
     "next": "16.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"

@@ -4,55 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartContext";
-import { RESTAURANTS, ZONES, formatCOP } from "@/lib/data";
-
-const DELIVERY_FEE = 5000;
+import { RESTAURANTS, ZONES, formatCOP, buildOrderWhatsAppMessage, whatsAppLink } from "@/lib/data";
+import { computeDeliveryFee, distanceBetweenZonesKm, type ZoneName } from "@enbio/pricing";
 
 function isOffPeakHour(date = new Date()) {
   const hour = date.getHours();
   return (hour >= 14 && hour < 17) || (hour >= 21 && hour < 23);
-}
-
-function buildWhatsAppMessage(params: {
-  orderNumber: string;
-  restaurantName: string;
-  items: { name: string; quantity: number; price: number }[];
-  subtotal: number;
-  deliveryFee: number;
-  discount: number;
-  total: number;
-  customerName: string;
-  address: string;
-  addressReference?: string;
-  paymentMethod: string;
-  isFreeReward?: boolean;
-}) {
-  const lines = params.items
-    .map((i) => `• ${i.quantity}x ${i.name} — ${formatCOP(i.price * i.quantity)}`)
-    .join("\n");
-
-  return [
-    `🟣 *En-Bio - Nuevo pedido*`,
-    `*N° de orden:* ${params.orderNumber}`,
-    `*Restaurante:* ${params.restaurantName}`,
-    ``,
-    `*Detalle:*`,
-    lines,
-    ``,
-    `Subtotal: ${formatCOP(params.subtotal)}`,
-    `Domicilio: ${params.deliveryFee === 0 ? "GRATIS 🎉" : formatCOP(params.deliveryFee)}`,
-    params.discount > 0 ? `Descuento aplicado: -${formatCOP(params.discount)}` : null,
-    params.isFreeReward ? `🎁 Pedido de fidelidad: ¡domicilio gratis por tus 10 pedidos!` : null,
-    `*Total: ${formatCOP(params.total)}*`,
-    ``,
-    `*Cliente:* ${params.customerName}`,
-    `*Dirección:* ${params.address}${params.addressReference ? " (" + params.addressReference + ")" : ""}`,
-    `*Pago:* ${params.paymentMethod}`,
-    ``,
-    `Por favor confirma la disponibilidad y el tiempo estimado. ¡Gracias! 🙌`,
-  ]
-    .filter(Boolean)
-    .join("\n");
 }
 
 export default function CarritoPage() {
@@ -68,15 +25,16 @@ export default function CarritoPage() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [address, setAddress] = useState("");
   const [addressReference, setAddressReference] = useState("");
-  const [zone, setZone] = useState(ZONES[0]);
+  const [zone, setZone] = useState<ZoneName>(ZONES[0]);
   const [paymentMethod, setPaymentMethod] = useState<"efectivo" | "transferencia" | "datafono">("efectivo");
   const [applyOffPeak, setApplyOffPeak] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const distanceKm = restaurant ? distanceBetweenZonesKm(restaurant.zone, zone) : 0;
   const offPeakAvailable = Boolean(restaurant?.offPeakPromo) && isOffPeakHour();
   const freeShipping = restaurant?.freeShippingThreshold && subtotal >= restaurant.freeShippingThreshold;
-  const deliveryFeePreview = freeShipping ? 0 : DELIVERY_FEE;
+  const deliveryFeePreview = freeShipping ? 0 : computeDeliveryFee(distanceKm);
   const discountPreview =
     applyOffPeak && restaurant?.offPeakPromo ? Math.round((subtotal * restaurant.offPeakPromo.discountPercent) / 100) : 0;
   const totalPreview = Math.max(subtotal + deliveryFeePreview - discountPreview, 0);
@@ -107,16 +65,13 @@ export default function CarritoPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           restaurantId: restaurant!.id,
-          restaurantName: restaurant!.name,
           items: cart.lines.map((l) => ({ menuItemId: l.menuItemId, name: l.name, price: l.price, quantity: l.quantity })),
           customerName,
           customerPhone,
           address,
           addressReference,
-          zone,
+          customerZone: zone,
           paymentMethod,
-          freeShippingThreshold: restaurant!.freeShippingThreshold,
-          offPeakPromo: restaurant!.offPeakPromo ? { discountPercent: restaurant!.offPeakPromo.discountPercent } : null,
           applyOffPeak: applyOffPeak && offPeakAvailable,
         }),
       });
@@ -124,7 +79,7 @@ export default function CarritoPage() {
       if (!res.ok) throw new Error("No se pudo crear el pedido");
       const order = await res.json();
 
-      const message = buildWhatsAppMessage({
+      const message = buildOrderWhatsAppMessage({
         orderNumber: order.orderNumber,
         restaurantName: restaurant!.name,
         items: order.items,
@@ -139,7 +94,7 @@ export default function CarritoPage() {
         isFreeReward: order.isFreeReward,
       });
 
-      const waLink = `https://wa.me/${restaurant!.whatsapp}?text=${encodeURIComponent(message)}`;
+      const waLink = whatsAppLink(restaurant!.whatsapp, message);
       clearCart();
       window.open(waLink, "_blank", "noopener,noreferrer");
       router.push(`/pedido/${order.id}`);
@@ -236,7 +191,7 @@ export default function CarritoPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <select
             value={zone}
-            onChange={(e) => setZone(e.target.value)}
+            onChange={(e) => setZone(e.target.value as ZoneName)}
             className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none"
           >
             {ZONES.map((z) => (
@@ -258,7 +213,7 @@ export default function CarritoPage() {
       <div className="card mt-6 space-y-2 p-5 text-sm">
         <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{formatCOP(subtotal)}</span></div>
         <div className="flex justify-between">
-          <span className="text-muted">Domicilio</span>
+          <span className="text-muted">Domicilio · ~{distanceKm.toFixed(1)} km</span>
           <span>{deliveryFeePreview === 0 ? "Gratis 🎉" : formatCOP(deliveryFeePreview)}</span>
         </div>
         {discountPreview > 0 && (

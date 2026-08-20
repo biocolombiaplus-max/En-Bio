@@ -1,6 +1,9 @@
 import "server-only";
 import { readJson, writeJson } from "./jsonStore";
 import { getOrCreateCustomer, registerOrderForCustomer } from "./crmStore";
+import { getDriver } from "./driverStore";
+import { RESTAURANTS } from "@enbio/shared";
+import { computeOrderEconomics, distanceBetweenZonesKm, type ZoneName } from "@enbio/pricing";
 import type { Order, OrderItem } from "./types";
 
 const FILE = "orders.json";
@@ -25,70 +28,107 @@ function nextOrderNumber(): string {
   return `EB-${y}${m}${d}-${String(counter.value).padStart(4, "0")}`;
 }
 
-export const DELIVERY_FEE = 5000;
-
 export function isOffPeakHour(date: Date = new Date()): boolean {
   const hour = date.getHours();
   return (hour >= 14 && hour < 17) || (hour >= 21 && hour < 23);
 }
 
+function daysSince(isoDate: string, now = new Date()): number {
+  const then = new Date(isoDate).getTime();
+  return Math.max(0, Math.floor((now.getTime() - then) / (1000 * 60 * 60 * 24)));
+}
+
+function ordersForRestaurant(orders: Order[], restaurantId: string) {
+  return orders.filter((o) => o.restaurantId === restaurantId && o.status !== "cancelado");
+}
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
 type CreateOrderInput = {
   restaurantId: string;
-  restaurantName: string;
   items: OrderItem[];
   customerName: string;
   customerPhone: string;
   address: string;
   addressReference?: string;
-  zone: string;
+  customerZone: ZoneName;
   paymentMethod: Order["paymentMethod"];
-  freeShippingThreshold?: number;
-  offPeakPromo?: { discountPercent: number } | null;
   applyOffPeak: boolean;
 };
 
+/**
+ * Crea el pedido y calcula tarifa de domicilio, comisión del restaurante y
+ * ganancia de la empresa con el motor único de @enbio/pricing — ver
+ * docs/tarifas-comisiones.md. La distancia se estima zona-a-zona mientras
+ * no haya coordenadas reales de cliente/restaurante; el resto del cálculo
+ * no cambia el día que sí las haya.
+ */
 export function createOrder(input: CreateOrderInput): Order {
-  const orders = loadOrders();
+  const restaurant = RESTAURANTS.find((r) => r.id === input.restaurantId);
+  if (!restaurant) throw new Error(`Restaurante no encontrado: ${input.restaurantId}`);
 
+  const orders = loadOrders();
   const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const customer = getOrCreateCustomer(input.customerName, input.customerPhone, "organico");
   const hasFreeReward = customer.freeRewardsEarned > customer.freeRewardsRedeemed;
 
-  let deliveryFee = DELIVERY_FEE;
-  if (input.freeShippingThreshold && subtotal >= input.freeShippingThreshold) {
-    deliveryFee = 0;
-  }
-  if (hasFreeReward) {
-    deliveryFee = 0;
-  }
-
   let discount = 0;
-  if (input.applyOffPeak && input.offPeakPromo) {
-    discount = Math.round((subtotal * input.offPeakPromo.discountPercent) / 100);
+  if (input.applyOffPeak && restaurant.offPeakPromo) {
+    discount = Math.round((subtotal * restaurant.offPeakPromo.discountPercent) / 100);
   }
 
-  const total = Math.max(subtotal + deliveryFee - discount, 0);
+  const restaurantOrders = ordersForRestaurant(orders, restaurant.id);
+  const now = new Date();
+  const monthlyOrders = restaurantOrders.filter(
+    (o) => now.getTime() - new Date(o.createdAt).getTime() <= THIRTY_DAYS_MS
+  ).length;
+
+  const distanceKm = distanceBetweenZonesKm(restaurant.zone, input.customerZone);
+
+  // La ganancia de la empresa se estima con el plan de domiciliario más
+  // común (Arranque Gratis) porque aún no se ha asignado un domiciliario
+  // real; assignDriver() la recalcula con el plan del domiciliario que
+  // toma el pedido.
+  const economics = computeOrderEconomics({
+    subtotal,
+    distanceKm,
+    driverPlanId: "gratis_arranque",
+    restaurant: {
+      monthlyOrders,
+      daysSinceJoined: daysSince(restaurant.joinedAt, now),
+      totalOrdersEver: restaurantOrders.length,
+    },
+    discount,
+  });
+
+  const qualifiesFreeShipping = Boolean(
+    restaurant.freeShippingThreshold && subtotal >= restaurant.freeShippingThreshold
+  );
+  const customerPaysDeliveryFee = hasFreeReward || qualifiesFreeShipping ? 0 : economics.deliveryFee;
+  const total = Math.max(subtotal + customerPaysDeliveryFee - discount, 0);
 
   const order: Order = {
     id: `ord_${Date.now()}_${Math.round(Math.random() * 1000)}`,
     orderNumber: nextOrderNumber(),
-    restaurantId: input.restaurantId,
-    restaurantName: input.restaurantName,
+    restaurantId: restaurant.id,
+    restaurantName: restaurant.name,
     items: input.items,
     subtotal,
-    deliveryFee,
+    deliveryFee: customerPaysDeliveryFee,
     discount,
     total,
     customerName: input.customerName,
     customerPhone: input.customerPhone,
     address: input.address,
     addressReference: input.addressReference,
-    zone: input.zone,
+    zone: input.customerZone,
+    distanceKm: Math.round(distanceKm * 10) / 10,
     paymentMethod: input.paymentMethod,
     status: "recibido",
-    createdAt: new Date().toISOString(),
+    createdAt: now.toISOString(),
     isFreeReward: hasFreeReward,
+    companyEarnings: economics.companyEarnings,
   };
 
   const loyalty = registerOrderForCustomer(customer.id, hasFreeReward);
@@ -120,10 +160,33 @@ export function assignDriver(id: string, driverId: string): Order | undefined {
   const orders = loadOrders();
   const order = orders.find((o) => o.id === id);
   if (!order) return undefined;
+
   order.driverId = driverId;
   if (order.status === "recibido" || order.status === "confirmado") {
     order.status = "preparando";
   }
+
+  // Recalcula la ganancia de la empresa con el plan real del domiciliario
+  // asignado (el estimado de creación asumía Arranque Gratis).
+  const driver = getDriver(driverId);
+  const restaurant = RESTAURANTS.find((r) => r.id === order.restaurantId);
+  if (driver && restaurant && order.distanceKm !== undefined) {
+    const restaurantOrders = ordersForRestaurant(orders, restaurant.id);
+    const economics = computeOrderEconomics({
+      subtotal: order.subtotal,
+      distanceKm: order.distanceKm,
+      driverPlanId: driver.affiliationPlan,
+      restaurant: {
+        monthlyOrders: restaurantOrders.length,
+        daysSinceJoined: daysSince(restaurant.joinedAt),
+        totalOrdersEver: restaurantOrders.length,
+      },
+      discount: order.discount,
+      isFreeReward: order.isFreeReward,
+    });
+    order.companyEarnings = economics.companyEarnings;
+  }
+
   saveOrders(orders);
   return order;
 }

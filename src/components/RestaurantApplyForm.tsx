@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { COMPANY_WHATSAPP, ZONES } from "@/lib/data";
+import type { ZoneName } from "@enbio/pricing";
 
 export default function RestaurantApplyForm() {
   const [restaurantName, setRestaurantName] = useState("");
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
-  const [zone, setZone] = useState(ZONES[0]);
+  const [zone, setZone] = useState<ZoneName>(ZONES[0]);
   const [category, setCategory] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +57,7 @@ export default function RestaurantApplyForm() {
           onChange={(e) => setPhone(e.target.value)}
           className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
         />
-        <select value={zone} onChange={(e) => setZone(e.target.value)} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
+        <select value={zone} onChange={(e) => setZone(e.target.value as ZoneName)} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
           {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
       </div>

@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { COMPANY_WHATSAPP, ZONES } from "@/lib/data";
+import type { ZoneName } from "@enbio/pricing";
 
 export default function DriverApplyForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [vehicle, setVehicle] = useState("moto");
-  const [zone, setZone] = useState(ZONES[0]);
+  const [zone, setZone] = useState<ZoneName>(ZONES[0]);
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit() {
@@ -47,7 +48,7 @@ export default function DriverApplyForm() {
           <option value="bicicleta">Bicicleta</option>
           <option value="carro">Carro</option>
         </select>
-        <select value={zone} onChange={(e) => setZone(e.target.value)} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
+        <select value={zone} onChange={(e) => setZone(e.target.value as ZoneName)} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
           {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
       </div>

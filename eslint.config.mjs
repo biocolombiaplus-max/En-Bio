@@ -21,6 +21,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // mobile/ (Expo/React Native) and packages/* are separate workspaces
+    // with their own tooling — eslint-config-next's rules (e.g. no
+    // require() imports, which Metro configs need) don't apply to them.
+    "mobile/**",
+    "packages/**",
   ]),
 ]);
 
