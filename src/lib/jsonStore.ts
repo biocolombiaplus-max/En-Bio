@@ -1,7 +1,13 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+// os.tmpdir() en vez de process.cwd() porque en hosting serverless (Vercel,
+// etc.) el directorio del proyecto es de solo lectura — /tmp es el único
+// lugar donde un servidor Next.js puede escribir en ese entorno. En local
+// sigue siendo el equivalente a una carpeta temporal del sistema, así que
+// el comportamiento en desarrollo no cambia en la práctica.
+const DATA_DIR = path.join(os.tmpdir(), "enbio-data");
 
 function ensureDir() {
   if (!fs.existsSync(DATA_DIR)) {

@@ -63,10 +63,13 @@ las tiendas.
 - `src/lib/data.ts`, `src/lib/types.ts` — reexportan `@enbio/shared` (así
   no hubo que tocar los imports existentes al centralizar los datos).
 - `src/lib/orderStore.ts` — usa `@enbio/pricing` para calcular tarifa,
-  comisión y ganancia de cada pedido; persiste en archivos JSON locales
-  (`.data/`, ignorado por git) — pensado para desarrollo y demo, ver la
-  sección 8 de `docs/estrategia-mercado-cucuta.md` para la ruta a base de
-  datos real.
+  comisión y ganancia de cada pedido; persiste en archivos JSON dentro de
+  una carpeta temporal del sistema (`os.tmpdir()`, para que funcione tanto
+  en desarrollo como en hosting serverless de solo lectura como Vercel) —
+  pensado para desarrollo y demo, no como base de datos real: los pedidos
+  no persisten de forma confiable entre despliegues ni entre instancias del
+  servidor. Ver la sección 8 de `docs/estrategia-mercado-cucuta.md` para la
+  ruta a base de datos real.
 - `src/components/` — UI compartida (header, carrito, tarjetas de
   restaurante, formularios de postulación por WhatsApp).
 
