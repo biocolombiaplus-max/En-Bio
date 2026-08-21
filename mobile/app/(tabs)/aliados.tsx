@@ -56,7 +56,7 @@ export default function AliadosScreen() {
         </ScrollView>
 
         {error && <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text>}
-        <Button title="Enviar solicitud por WhatsApp 📲" onPress={handleSubmit} />
+        <Button title="Enviar solicitud por WhatsApp" onPress={handleSubmit} />
       </View>
 
       <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.xl, marginBottom: spacing.md }]}>

@@ -10,9 +10,7 @@ export default function Footer() {
           <p className="mt-3 max-w-xs text-sm text-muted">
             Mucho más que domicilios, soluciones que te mueven. La plataforma de delivery más completa de Cúcuta.
           </p>
-          <p className="mt-4 text-xs font-medium uppercase tracking-wide text-brand-light">
-            Rápido · Seguro · Confiable · Siempre para ti
-          </p>
+          <p className="eyebrow mt-4">Rápido · Seguro · Confiable · Siempre para ti</p>
         </div>
 
         <div>

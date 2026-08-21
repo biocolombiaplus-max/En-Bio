@@ -1,19 +1,43 @@
 import Link from "next/link";
+import {
+  Bike,
+  CheckCircle2,
+  Clock,
+  Gift,
+  MapPin,
+  MessageCircle,
+  Package,
+  Pill,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Stethoscope,
+  UtensilsCrossed,
+} from "lucide-react";
 import { RESTAURANTS } from "@/lib/data";
 import RestaurantCard from "@/components/RestaurantCard";
+import { CategoryRail } from "@/components/CategoryRail";
+
+const SERVICES = [
+  { icon: ShoppingBag, label: "Domicilios de comida" },
+  { icon: Package, label: "Envíos de paquetes" },
+  { icon: Stethoscope, label: "Trámites en EPS" },
+  { icon: Pill, label: "Reclamo de medicamentos" },
+  { icon: CheckCircle2, label: "Cualquier diligencia" },
+];
 
 const HOW_IT_WORKS = [
-  { icon: "🍽️", title: "Elige tu restaurante", text: "Explora la carta interactiva con fotos, precios y promos activas." },
-  { icon: "🛒", title: "Arma tu pedido", text: "Agrega productos, ajusta cantidades y confirma en segundos." },
-  { icon: "💬", title: "Confirma por WhatsApp", text: "Tu pedido llega directo al restaurante con número de orden, listo para la comanda." },
-  { icon: "📍", title: "Sigue tu domicilio", text: "Mira el estado en tiempo real hasta que el domiciliario llegue a tu puerta." },
+  { icon: UtensilsCrossed, title: "Elige tu restaurante", text: "Explora la carta interactiva con fotos, precios y promos activas." },
+  { icon: ShoppingBag, title: "Arma tu pedido", text: "Agrega productos, ajusta cantidades y confirma en segundos." },
+  { icon: MessageCircle, title: "Confirma por WhatsApp", text: "Tu pedido llega directo al restaurante con número de orden, listo para la comanda." },
+  { icon: MapPin, title: "Sigue tu domicilio", text: "Mira el estado en tiempo real hasta que el domiciliario llegue a tu puerta." },
 ];
 
 const DIFFERENTIATORS = [
-  { icon: "🎁", title: "Fideliza y gana", text: "Después de 10 pedidos, el domicilio del siguiente va totalmente gratis." },
-  { icon: "⏰", title: "Promos en horas valle", text: "Descuentos automáticos en horarios de baja demanda para que restaurantes y domiciliarios nunca paren." },
-  { icon: "💸", title: "Cero costo inicial", text: "Los restaurantes se afilian gratis desde el día uno. Sin letra pequeña." },
-  { icon: "🏍️", title: "Rentable para el domiciliario", text: "Comisiones justas, bonos por zona y pagos semanales garantizados." },
+  { icon: Gift, title: "Fideliza y gana", text: "Después de 10 pedidos, el domicilio del siguiente va totalmente gratis." },
+  { icon: Clock, title: "Promos en horas valle", text: "Descuentos automáticos en horarios de baja demanda para que restaurantes y domiciliarios nunca paren." },
+  { icon: Sparkles, title: "Cero costo inicial", text: "Los restaurantes se afilian gratis desde el día uno. Sin letra pequeña." },
+  { icon: Bike, title: "Rentable para el domiciliario", text: "Comisiones justas, bonos por zona y pagos semanales garantizados." },
 ];
 
 export default function Home() {
@@ -21,70 +45,82 @@ export default function Home() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-dark/40 via-background to-background">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="inline-block rounded-full border border-brand-light/40 bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-light">
-              Cúcuta, Colombia
-            </span>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">
-              Mucho más que domicilios, <span className="brand-gradient-text">soluciones que te mueven.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-lg text-muted">
-              Pide comida de tus restaurantes favoritos, envía paquetes, haz trámites en tu EPS o reclama medicamentos.
-              Todo con seguimiento en tiempo real y confirmación directa por WhatsApp.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/restaurantes" className="btn-primary px-6 py-3 text-sm">
-                Pedir ahora 🍔
-              </Link>
-              <Link href="/domiciliarios" className="btn-secondary px-6 py-3 text-sm">
-                Quiero ser domiciliario
-              </Link>
-              <Link href="/aliados" className="btn-secondary px-6 py-3 text-sm">
-                Registrar mi restaurante
-              </Link>
+      <section className="relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+          style={{ background: "radial-gradient(circle, var(--brand), transparent 70%)" }}
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <span className="eyebrow">Cúcuta, Colombia</span>
+          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl">
+            Mucho más que domicilios, <span className="brand-gradient-text">soluciones que te mueven.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Pide comida de tus restaurantes favoritos, envía paquetes, haz trámites en tu EPS o reclama medicamentos —
+            con seguimiento en tiempo real y confirmación directa por WhatsApp.
+          </p>
+
+          <form action="/restaurantes" className="mt-7 flex max-w-lg items-center gap-2">
+            <div className="input-field flex flex-1 items-center gap-2 px-4 py-3">
+              <Search size={18} className="shrink-0 text-muted-2" />
+              <input
+                name="q"
+                placeholder="Busca un restaurante o antojo..."
+                className="w-full bg-transparent text-sm outline-none placeholder:text-muted-2"
+              />
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              <span>🚀 Rápido</span>
-              <span>🛡️ Seguro</span>
-              <span>🤝 Confiable</span>
-              <span>💜 Siempre para ti</span>
-            </div>
+            <button type="submit" className="btn-primary shrink-0 px-5 py-3 text-sm">
+              Buscar
+            </button>
+          </form>
+
+          <div className="mt-8">
+            <CategoryRail />
           </div>
 
-          <div className="grid grid-cols-5 gap-3 text-center">
-            {[
-              ["🛍️", "Domicilios de comida"],
-              ["📦", "Envíos de paquetes"],
-              ["🏥", "Trámites en EPS"],
-              ["💊", "Reclamo de medicamentos"],
-              ["✅", "Cualquier diligencia"],
-            ].map(([icon, label]) => (
-              <div key={label} className="card flex flex-col items-center justify-center gap-2 p-3 py-5">
-                <span className="text-2xl">{icon}</span>
-                <span className="text-[11px] leading-tight text-muted">{label}</span>
-              </div>
-            ))}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/domiciliarios" className="btn-secondary px-5 py-2.5 text-sm">
+              Quiero ser domiciliario
+            </Link>
+            <Link href="/aliados" className="btn-secondary px-5 py-2.5 text-sm">
+              Registrar mi restaurante
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="border-y border-border bg-surface/40">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6 px-4 py-6 sm:px-6">
+          {SERVICES.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex min-w-[110px] flex-1 flex-col items-center gap-2 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/12 text-brand-light">
+                <Icon size={20} strokeWidth={2} />
+              </span>
+              <span className="text-xs leading-tight text-muted">{label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <h2 className="text-2xl font-bold">¿Cómo funciona?</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {HOW_IT_WORKS.map((step, i) => (
             <div key={step.title} className="card p-5">
-              <span className="text-2xl">{step.icon}</span>
-              <p className="mt-3 text-sm font-semibold text-brand-light">Paso {i + 1}</p>
-              <h3 className="mt-1 font-semibold">{step.title}</h3>
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-alt text-brand-light">
+                  <step.icon size={19} strokeWidth={2} />
+                </span>
+                <span className="font-tabular text-xs text-muted-2">0{i + 1}</span>
+              </div>
+              <h3 className="mt-4 font-semibold">{step.title}</h3>
               <p className="mt-1 text-sm text-muted">{step.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-surface/50 py-14">
+      <section className="bg-surface/40 py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-end justify-between">
             <h2 className="text-2xl font-bold">Restaurantes destacados</h2>
@@ -100,7 +136,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <h2 className="text-2xl font-bold">Lo que nos hace diferentes</h2>
         <p className="mt-2 max-w-2xl text-muted">
           En-Bio no es solo otra app de domicilios: está diseñada para que clientes, restaurantes y domiciliarios ganen todos.
@@ -108,8 +144,10 @@ export default function Home() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {DIFFERENTIATORS.map((d) => (
             <div key={d.title} className="card p-5">
-              <span className="text-2xl">{d.icon}</span>
-              <h3 className="mt-3 font-semibold">{d.title}</h3>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/12 text-brand-light">
+                <d.icon size={19} strokeWidth={2} />
+              </span>
+              <h3 className="mt-4 font-semibold">{d.title}</h3>
               <p className="mt-1 text-sm text-muted">{d.text}</p>
             </div>
           ))}
@@ -117,7 +155,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="card flex flex-col items-center gap-4 bg-gradient-to-br from-brand-dark/60 via-surface to-surface-alt p-8 text-center sm:flex-row sm:justify-between sm:text-left">
+        <div className="card-elevated flex flex-col items-center gap-4 overflow-hidden bg-gradient-to-br from-brand-dark/70 via-surface to-surface-alt p-8 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
             <h3 className="text-xl font-bold">¿Tienes un restaurante en Cúcuta?</h3>
             <p className="mt-1 text-muted">Únete gratis, sin costo de afiliación inicial, y activa promos en tus horas muertas.</p>

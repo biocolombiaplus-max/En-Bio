@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { ChevronDown, Menu, ShoppingCart } from "lucide-react";
 import Logo from "./Logo";
 import { useCart } from "./cart/CartContext";
 
@@ -49,9 +50,9 @@ export default function Header() {
             <button
               onClick={() => setPanelOpen((v) => !v)}
               onBlur={() => setTimeout(() => setPanelOpen(false), 150)}
-              className="btn-secondary px-3 py-2 text-sm"
+              className="btn-secondary flex items-center gap-1.5 px-3 py-2 text-sm"
             >
-              Panel de acceso ▾
+              Panel de acceso <ChevronDown size={14} />
             </button>
             {panelOpen && (
               <div className="card absolute right-0 mt-2 w-56 overflow-hidden p-1 shadow-2xl">
@@ -70,7 +71,7 @@ export default function Header() {
           </div>
 
           <Link href="/carrito" className="btn-primary relative flex items-center gap-2 px-3 py-2 text-sm">
-            🛒 <span className="hidden sm:inline">Carrito</span>
+            <ShoppingCart size={16} /> <span className="hidden sm:inline">Carrito</span>
             {itemCount > 0 && (
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white">
                 {itemCount}
@@ -83,7 +84,7 @@ export default function Header() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Abrir menú"
           >
-            ☰
+            <Menu size={16} />
           </button>
         </div>
       </div>

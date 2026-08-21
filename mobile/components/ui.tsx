@@ -1,12 +1,12 @@
 import { Pressable, StyleSheet, Text, View, type PressableProps, type ViewProps } from "react-native";
-import { colors, radius, spacing, typography } from "@/lib/theme";
+import { colors, fonts, radius, shadow, spacing, typography } from "@/lib/theme";
 
 export function Card({ style, ...props }: ViewProps) {
   return <View style={[styles.card, style]} {...props} />;
 }
 
 export function Badge({ label, tone = "brand" }: { label: string; tone?: "brand" | "success" | "warning" }) {
-  const bg = tone === "success" ? "rgba(52,211,153,0.15)" : tone === "warning" ? "rgba(251,191,36,0.15)" : "rgba(147,51,234,0.18)";
+  const bg = tone === "success" ? "rgba(52,211,153,0.15)" : tone === "warning" ? "rgba(245,185,66,0.15)" : "rgba(138,61,240,0.18)";
   const fg = tone === "success" ? colors.success : tone === "warning" ? colors.warning : colors.brandLight;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    ...shadow.sm,
   },
   badge: {
     paddingHorizontal: spacing.sm,
@@ -63,21 +64,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: "flex-start",
   },
-  badgeText: { fontSize: 11, fontWeight: "600" },
+  badgeText: { fontSize: 11, fontFamily: fonts.semibold },
   button: {
     borderRadius: radius.md,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonPrimary: { backgroundColor: colors.brand },
-  buttonSecondary: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
-  buttonPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  buttonSecondaryText: { color: colors.foreground, fontWeight: "600", fontSize: 14 },
+  buttonPrimary: { backgroundColor: colors.brand, ...shadow.glow },
+  buttonSecondary: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.borderStrong },
+  buttonPrimaryText: { color: "#fff", fontFamily: fonts.bold, fontSize: 14 },
+  buttonSecondaryText: { color: colors.foreground, fontFamily: fonts.semibold, fontSize: 14 },
   eyebrow: {
     color: colors.brandLight,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     letterSpacing: 0.6,
     textTransform: "uppercase",
     marginBottom: 4,

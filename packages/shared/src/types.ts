@@ -9,7 +9,10 @@ export type MenuItem = {
   description: string;
   price: number;
   category: string;
+  /** Emoji de respaldo mientras no haya foto real del plato. */
   image: string;
+  /** Foto real del plato — cuando está presente, reemplaza el emoji en la UI. */
+  imageUrl?: string;
   popular?: boolean;
 };
 
@@ -21,8 +24,14 @@ export type Restaurant = {
   zone: ZoneName;
   address: string;
   whatsapp: string; // formato internacional sin '+', ej: 573001234567
+  /** Emoji de respaldo — ya no se usa como ícono principal, solo si tampoco hay monograma útil. */
   logo: string;
+  /** Gradiente de Tailwind de respaldo para la portada mientras no haya coverImageUrl. */
   cover: string;
+  /** URL del logo real del restaurante. Si no está, se muestra un monograma con degradado de marca. */
+  logoUrl?: string;
+  /** URL de la foto de portada real (fachada, plato insignia, etc). Si no está, se usa `cover`. */
+  coverImageUrl?: string;
   rating: number;
   reviews: number;
   etaMinutes: [number, number];

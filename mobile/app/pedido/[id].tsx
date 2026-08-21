@@ -1,18 +1,29 @@
 import { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import type { Order, OrderStatus } from "@enbio/shared";
 import { formatCOP } from "@enbio/shared";
 import { getOrder } from "@/lib/orderStore";
-import { colors, radius, spacing, typography } from "@/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 
-const STEPS: { status: OrderStatus; label: string; icon: string }[] = [
-  { status: "recibido", label: "Recibido", icon: "📥" },
-  { status: "confirmado", label: "Confirmado por el restaurante", icon: "✅" },
-  { status: "preparando", label: "Preparando tu pedido", icon: "👨‍🍳" },
-  { status: "en_camino", label: "En camino", icon: "🏍️" },
-  { status: "entregado", label: "Entregado", icon: "🎉" },
+type IconSpec = { family: "feather" | "mci"; name: string };
+
+const STEPS: { status: OrderStatus; label: string; icon: IconSpec }[] = [
+  { status: "recibido", label: "Recibido", icon: { family: "feather", name: "inbox" } },
+  { status: "confirmado", label: "Confirmado por el restaurante", icon: { family: "feather", name: "check-circle" } },
+  { status: "preparando", label: "Preparando tu pedido", icon: { family: "mci", name: "chef-hat" } },
+  { status: "en_camino", label: "En camino", icon: { family: "mci", name: "moped" } },
+  { status: "entregado", label: "Entregado", icon: { family: "feather", name: "check" } },
 ];
+
+function StepGlyph({ icon, color }: { icon: IconSpec; color: string }) {
+  return icon.family === "feather" ? (
+    <Feather name={icon.name as React.ComponentProps<typeof Feather>["name"]} size={16} color={color} />
+  ) : (
+    <MaterialCommunityIcons name={icon.name as React.ComponentProps<typeof MaterialCommunityIcons>["name"]} size={17} color={color} />
+  );
+}
 
 export default function PedidoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,12 +62,15 @@ export default function PedidoScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg }}>
       <View style={[styles.card, { alignItems: "center", paddingVertical: spacing.xl }]}>
-        <Text style={{ fontSize: 36 }}>🧾</Text>
-        <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.sm }]}>Pedido {order.orderNumber}</Text>
+        <View style={styles.receiptIcon}>
+          <Feather name="file-text" size={24} color={colors.brandLight} />
+        </View>
+        <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.sm }]}>{order.orderNumber}</Text>
         <Text style={{ color: colors.muted }}>{order.restaurantName}</Text>
         {order.isFreeReward && (
           <View style={styles.rewardBadge}>
-            <Text style={{ color: colors.brandLight, fontSize: 12, fontWeight: "700" }}>🎁 Domicilio gratis por fidelidad</Text>
+            <Feather name="gift" size={12} color={colors.brandLight} />
+            <Text style={{ color: colors.brandLight, fontSize: 12, fontFamily: fonts.bold }}>Domicilio gratis por fidelidad</Text>
           </View>
         )}
       </View>
@@ -72,10 +86,10 @@ export default function PedidoScreen() {
             return (
               <View key={step.status} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
                 <View style={[styles.stepIcon, done && { backgroundColor: colors.brand }]}>
-                  <Text>{step.icon}</Text>
+                  <StepGlyph icon={step.icon} color={done ? "#fff" : colors.muted} />
                 </View>
                 <View>
-                  <Text style={{ color: done ? colors.foreground : colors.muted, fontWeight: "600" }}>{step.label}</Text>
+                  <Text style={{ color: done ? colors.foreground : colors.muted, fontFamily: fonts.semibold }}>{step.label}</Text>
                   {i === currentIndex && <Text style={{ color: colors.brandLight, fontSize: 11 }}>Estado actual</Text>}
                 </View>
               </View>
@@ -85,7 +99,7 @@ export default function PedidoScreen() {
       )}
 
       <View style={[styles.card, { padding: spacing.lg, marginTop: spacing.lg, gap: 6 }]}>
-        <Text style={{ color: colors.foreground, fontWeight: "700", marginBottom: 4 }}>Resumen</Text>
+        <Text style={{ color: colors.foreground, fontFamily: fonts.bold, marginBottom: 4 }}>Resumen</Text>
         {order.items.map((item) => (
           <View key={item.menuItemId} style={{ flexDirection: "row", justifyContent: "space-between" }}>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{item.quantity}x {item.name}</Text>
@@ -93,8 +107,8 @@ export default function PedidoScreen() {
           </View>
         ))}
         <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 6, marginTop: 4 }}>
-          <Text style={{ color: colors.foreground, fontWeight: "800" }}>Total</Text>
-          <Text style={{ color: colors.foreground, fontWeight: "800" }}>{formatCOP(order.total)}</Text>
+          <Text style={{ color: colors.foreground, fontFamily: fonts.extrabold }}>Total</Text>
+          <Text style={{ color: colors.foreground, fontFamily: fonts.extrabold }}>{formatCOP(order.total)}</Text>
         </View>
         <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Entrega en: {order.address}</Text>
       </View>
@@ -105,6 +119,14 @@ export default function PedidoScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg },
+  receiptIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.lg,
+    backgroundColor: "rgba(138,61,240,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   stepIcon: {
     width: 36,
     height: 36,
@@ -114,8 +136,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   rewardBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     marginTop: spacing.sm,
-    backgroundColor: "rgba(147,51,234,0.15)",
+    backgroundColor: "rgba(138,61,240,0.15)",
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     borderRadius: radius.pill,

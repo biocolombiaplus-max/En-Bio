@@ -1,10 +1,30 @@
 import { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { getRestaurantBySlug, formatCOP } from "@enbio/shared";
-import { colors, radius, spacing, typography } from "@/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 import { Button } from "@/components/ui";
+import { RestaurantMark } from "@/components/RestaurantMark";
 import { useCart } from "@/lib/cart";
+
+const COVER_GRADIENTS: [string, string][] = [
+  ["#7c3aed", "#c026d3"],
+  ["#6d28d9", "#db2777"],
+  ["#4c1d95", "#a21caf"],
+  ["#5b21b6", "#e11d48"],
+];
+
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash << 5) - hash + value.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
 
 export default function RestaurantDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -29,6 +49,7 @@ export default function RestaurantDetailScreen() {
   const items = restaurant.menu.filter((m) => m.category === activeCategory);
   const inMyCart = cart.restaurantId === restaurant.id;
   const myItemCount = cart.lines.reduce((n, l) => n + l.quantity, 0);
+  const [from, to] = COVER_GRADIENTS[hashString(restaurant.id) % COVER_GRADIENTS.length];
 
   async function handleAdd(itemId: string) {
     const item = restaurant!.menu.find((m) => m.id === itemId);
@@ -47,22 +68,45 @@ export default function RestaurantDetailScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={styles.cover}>
-          <View style={styles.logoWrap}>
-            <Text style={{ fontSize: 34 }}>{restaurant.logo}</Text>
-          </View>
+          {restaurant.coverImageUrl ? (
+            <Image source={{ uri: restaurant.coverImageUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : (
+            <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          )}
+        </View>
+
+        <View style={styles.headerRow}>
+          <RestaurantMark restaurant={restaurant} size={76} radius={20} haloColor={colors.background} />
+        </View>
+
+        <View style={{ paddingHorizontal: spacing.lg }}>
           <Text style={styles.name}>{restaurant.name}</Text>
           <Text style={styles.meta}>{restaurant.category} · {restaurant.zone}</Text>
         </View>
 
         <View style={styles.infoRow}>
-          <Text style={styles.infoChip}>⭐ {restaurant.rating} ({restaurant.reviews})</Text>
-          <Text style={styles.infoChip}>⏱ {restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min</Text>
-          <Text style={styles.infoChip}>🕐 {restaurant.openHours}</Text>
+          <View style={styles.infoChip}>
+            <Feather name="star" size={12} color={colors.warning} />
+            <Text style={styles.infoChipText}>{restaurant.rating} ({restaurant.reviews})</Text>
+          </View>
+          <View style={styles.infoChip}>
+            <Feather name="clock" size={12} color={colors.muted} />
+            <Text style={styles.infoChipText}>{restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min</Text>
+          </View>
+          <View style={styles.infoChip}>
+            <Text style={styles.infoChipText}>🕐 {restaurant.openHours}</Text>
+          </View>
+          {restaurant.freeShippingThreshold && (
+            <View style={[styles.infoChip, { backgroundColor: "rgba(52,211,153,0.12)" }]}>
+              <Feather name="truck" size={12} color={colors.success} />
+              <Text style={[styles.infoChipText, { color: colors.success }]}>Gratis desde {formatCOP(restaurant.freeShippingThreshold)}</Text>
+            </View>
+          )}
         </View>
 
         {restaurant.offPeakPromo && (
           <View style={styles.promoCard}>
-            <Text style={{ fontSize: 20 }}>⏰</Text>
+            <Feather name="clock" size={18} color={colors.brandLight} />
             <View style={{ flex: 1 }}>
               <Text style={styles.promoTitle}>{restaurant.offPeakPromo.label}</Text>
               <Text style={styles.promoSub}>Válido: {restaurant.offPeakPromo.windows}</Text>
@@ -86,16 +130,24 @@ export default function RestaurantDetailScreen() {
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
           {items.map((item) => (
             <View key={item.id} style={styles.menuItem}>
-              <Text style={{ fontSize: 26 }}>{item.image}</Text>
+              {item.imageUrl ? (
+                <Image source={{ uri: item.imageUrl }} style={styles.itemImage} contentFit="cover" />
+              ) : (
+                <View style={[styles.itemImage, styles.itemImageFallback]}>
+                  <Text style={{ fontSize: 26 }}>{item.image}</Text>
+                </View>
+              )}
               <View style={{ flex: 1 }}>
-                <Text style={styles.itemName}>
-                  {item.name} {item.popular ? "🔥" : ""}
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Text style={styles.itemName}>{item.name}</Text>
+                  {item.popular && <MaterialCommunityIcons name="fire" size={14} color={colors.warning} />}
+                </View>
                 <Text style={styles.itemDesc} numberOfLines={2}>{item.description}</Text>
                 <View style={styles.itemFooter}>
                   <Text style={styles.itemPrice}>{formatCOP(item.price)}</Text>
                   <Pressable onPress={() => handleAdd(item.id)} style={styles.addButton}>
-                    <Text style={styles.addButtonText}>Agregar +</Text>
+                    <Feather name="plus" size={13} color="#fff" />
+                    <Text style={styles.addButtonText}>Agregar</Text>
                   </Pressable>
                 </View>
               </View>
@@ -115,20 +167,15 @@ export default function RestaurantDetailScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  cover: { backgroundColor: colors.brandDark, padding: spacing.lg, paddingTop: spacing.xl },
-  logoWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.lg,
-    backgroundColor: "rgba(11,6,22,0.85)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.sm,
-  },
-  name: { ...typography.h1, fontSize: 24, color: "#fff" },
-  meta: { color: "rgba(255,255,255,0.85)", marginTop: 2 },
-  infoRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, padding: spacing.lg },
+  cover: { height: 168, backgroundColor: colors.brandDark },
+  headerRow: { paddingHorizontal: spacing.lg, marginTop: -32 },
+  name: { ...typography.h1, fontSize: 23, color: colors.foreground, marginTop: spacing.sm },
+  meta: { color: colors.muted, marginTop: 2 },
+  infoRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, padding: spacing.lg, paddingBottom: spacing.sm },
   infoChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     color: colors.muted,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -136,20 +183,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
-    fontSize: 12,
   },
+  infoChipText: { fontSize: 12, color: colors.muted },
   promoCard: {
     flexDirection: "row",
     gap: spacing.sm,
     alignItems: "center",
-    backgroundColor: "rgba(147,51,234,0.12)",
+    backgroundColor: "rgba(138,61,240,0.12)",
     borderWidth: 1,
     borderColor: colors.brand,
     borderRadius: radius.lg,
     marginHorizontal: spacing.lg,
     padding: spacing.md,
   },
-  promoTitle: { color: colors.brandLight, fontWeight: "700" },
+  promoTitle: { color: colors.brandLight, fontFamily: fonts.bold },
   promoSub: { color: colors.muted, fontSize: 12, marginTop: 2 },
   tab: {
     color: colors.muted,
@@ -158,7 +205,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radius.pill,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: fonts.semibold,
     overflow: "hidden",
   },
   tabActive: { backgroundColor: colors.brand, color: "#fff" },
@@ -172,12 +219,22 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     alignItems: "center",
   },
-  itemName: { color: colors.foreground, fontWeight: "700" },
+  itemImage: { width: 64, height: 64, borderRadius: radius.md },
+  itemImageFallback: { backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },
+  itemName: { color: colors.foreground, fontFamily: fonts.bold },
   itemDesc: { color: colors.muted, fontSize: 12, marginTop: 2 },
   itemFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm },
-  itemPrice: { color: colors.brandLight, fontWeight: "700" },
-  addButton: { backgroundColor: colors.brand, paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: radius.sm },
-  addButtonText: { color: "#fff", fontWeight: "700", fontSize: 12 },
+  itemPrice: { color: colors.brandLight, fontFamily: fonts.bold },
+  addButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.brand,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
+    borderRadius: radius.sm,
+  },
+  addButtonText: { color: "#fff", fontFamily: fonts.bold, fontSize: 12 },
   floatingBar: {
     position: "absolute",
     bottom: spacing.lg,

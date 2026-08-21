@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Flame, Plus } from "lucide-react";
 import type { Restaurant } from "@/lib/types";
 import { formatCOP } from "@/lib/data";
 import { useCart } from "@/components/cart/CartContext";
@@ -41,7 +43,7 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
             key={c}
             onClick={() => setActiveCategory(c)}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-              activeCategory === c ? "bg-brand text-white" : "bg-surface-alt text-muted hover:text-foreground"
+              activeCategory === c ? "bg-brand text-white shadow-[var(--shadow-glow)]" : "bg-surface-alt text-muted hover:text-foreground"
             }`}
           >
             {c}
@@ -51,24 +53,33 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {items.map((item) => (
-          <div key={item.id} className="card flex items-center gap-3 p-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-surface-alt text-2xl">
-              {item.image}
-            </span>
+          <div key={item.id} className="card flex items-center gap-3 p-3.5">
+            {item.imageUrl ? (
+              <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+                <Image src={item.imageUrl} alt={item.name} fill sizes="64px" className="object-cover" />
+              </span>
+            ) : (
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-surface-alt to-surface text-2xl">
+                {item.image}
+              </span>
+            )}
             <div className="flex-1">
               <div className="flex items-start justify-between gap-2">
                 <h4 className="font-semibold">
-                  {item.name} {item.popular && <span className="text-xs text-warning">🔥</span>}
+                  {item.name}
+                  {item.popular && <Flame size={13} className="ml-1 inline-block fill-warning text-warning" />}
                 </h4>
               </div>
-              <p className="mt-0.5 text-xs text-muted">{item.description}</p>
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted">{item.description}</p>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm font-semibold text-brand-light">{formatCOP(item.price)}</span>
+                <span className="font-tabular text-sm font-semibold text-brand-light">{formatCOP(item.price)}</span>
                 <button
                   onClick={() => handleAdd(item.id)}
-                  className={`btn-primary px-3 py-1.5 text-xs ${justAdded === item.id ? "opacity-70" : ""}`}
+                  className={`btn-primary flex items-center gap-1 px-3 py-1.5 text-xs ${justAdded === item.id ? "opacity-70" : ""}`}
                 >
-                  {justAdded === item.id ? "Agregado ✓" : "Agregar +"}
+                  {justAdded === item.id ? "Agregado ✓" : <>
+                    <Plus size={13} strokeWidth={2.5} /> Agregar
+                  </>}
                 </button>
               </div>
             </div>

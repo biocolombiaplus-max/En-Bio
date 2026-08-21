@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartContext";
 import { RESTAURANTS, ZONES, formatCOP, buildOrderWhatsAppMessage, whatsAppLink } from "@/lib/data";
 import { computeDeliveryFee, distanceBetweenZonesKm, type ZoneName } from "@enbio/pricing";
+import { Clock, MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
 
 function isOffPeakHour(date = new Date()) {
   const hour = date.getHours();
@@ -42,7 +43,9 @@ export default function CarritoPage() {
   if (!restaurant || cart.lines.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
-        <span className="text-5xl">🛒</span>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-alt text-muted">
+          <ShoppingBag size={28} />
+        </span>
         <h1 className="mt-4 text-2xl font-bold">Tu carrito está vacío</h1>
         <p className="mt-2 text-muted">Explora los restaurantes aliados y arma tu pedido.</p>
         <Link href="/restaurantes" className="btn-primary mt-6 inline-block px-6 py-3 text-sm">
@@ -119,17 +122,19 @@ export default function CarritoPage() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                className="btn-secondary h-8 w-8 text-sm"
+                className="btn-secondary flex h-8 w-8 items-center justify-center text-sm"
                 onClick={() => updateQuantity(line.menuItemId, line.quantity - 1)}
+                aria-label="Quitar una unidad"
               >
-                −
+                <Minus size={14} />
               </button>
-              <span className="w-6 text-center">{line.quantity}</span>
+              <span className="font-tabular w-6 text-center">{line.quantity}</span>
               <button
-                className="btn-secondary h-8 w-8 text-sm"
+                className="btn-secondary flex h-8 w-8 items-center justify-center text-sm"
                 onClick={() => updateQuantity(line.menuItemId, line.quantity + 1)}
+                aria-label="Agregar una unidad"
               >
-                +
+                <Plus size={14} />
               </button>
               <button
                 className="ml-2 text-xs text-danger hover:underline"
@@ -152,7 +157,10 @@ export default function CarritoPage() {
             className="h-4 w-4 accent-purple-600"
           />
           <div className="text-sm">
-            <p className="font-medium">{restaurant.offPeakPromo.label}</p>
+            <p className="flex items-center gap-1.5 font-medium">
+              <Clock size={14} className="text-brand-light" />
+              {restaurant.offPeakPromo.label}
+            </p>
             <p className="text-muted">
               {offPeakAvailable ? "¡Disponible ahora! Actívala para tu pedido." : `Válido: ${restaurant.offPeakPromo.windows}`}
             </p>
@@ -167,59 +175,59 @@ export default function CarritoPage() {
             placeholder="Nombre completo"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
+            className="input-field px-3 py-2 text-sm"
           />
           <input
             placeholder="Teléfono / WhatsApp"
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
+            className="input-field px-3 py-2 text-sm"
           />
         </div>
         <input
           placeholder="Dirección de entrega"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
+          className="input-field w-full px-3 py-2 text-sm"
         />
         <input
           placeholder="Punto de referencia (opcional)"
           value={addressReference}
           onChange={(e) => setAddressReference(e.target.value)}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
+          className="input-field w-full px-3 py-2 text-sm"
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <select
             value={zone}
             onChange={(e) => setZone(e.target.value as ZoneName)}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none"
+            className="input-field px-3 py-2 text-sm"
           >
             {ZONES.map((z) => (
-              <option key={z} value={z}>{z}</option>
+              <option key={z} value={z} className="bg-surface">{z}</option>
             ))}
           </select>
           <select
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value as typeof paymentMethod)}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none"
+            className="input-field px-3 py-2 text-sm"
           >
-            <option value="efectivo">Efectivo</option>
-            <option value="transferencia">Transferencia</option>
-            <option value="datafono">Datáfono contraentrega</option>
+            <option value="efectivo" className="bg-surface">Efectivo</option>
+            <option value="transferencia" className="bg-surface">Transferencia</option>
+            <option value="datafono" className="bg-surface">Datáfono contraentrega</option>
           </select>
         </div>
       </div>
 
       <div className="card mt-6 space-y-2 p-5 text-sm">
-        <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{formatCOP(subtotal)}</span></div>
+        <div className="flex justify-between"><span className="text-muted">Subtotal</span><span className="font-tabular">{formatCOP(subtotal)}</span></div>
         <div className="flex justify-between">
           <span className="text-muted">Domicilio · ~{distanceKm.toFixed(1)} km</span>
-          <span>{deliveryFeePreview === 0 ? "Gratis 🎉" : formatCOP(deliveryFeePreview)}</span>
+          <span className="font-tabular">{deliveryFeePreview === 0 ? "Gratis" : formatCOP(deliveryFeePreview)}</span>
         </div>
         {discountPreview > 0 && (
-          <div className="flex justify-between text-brand-light"><span>Descuento hora valle</span><span>-{formatCOP(discountPreview)}</span></div>
+          <div className="flex justify-between text-brand-light"><span>Descuento hora valle</span><span className="font-tabular">-{formatCOP(discountPreview)}</span></div>
         )}
-        <div className="flex justify-between border-t border-border pt-2 text-base font-bold"><span>Total</span><span>{formatCOP(totalPreview)}</span></div>
+        <div className="flex justify-between border-t border-border pt-2 text-base font-bold"><span>Total</span><span className="font-tabular">{formatCOP(totalPreview)}</span></div>
       </div>
 
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
@@ -227,9 +235,11 @@ export default function CarritoPage() {
       <button
         onClick={handleConfirm}
         disabled={submitting}
-        className="btn-primary mt-5 w-full py-3 text-sm disabled:opacity-60"
+        className="btn-primary mt-5 flex w-full items-center justify-center gap-2 py-3 text-sm disabled:opacity-60"
       >
-        {submitting ? "Confirmando..." : "Confirmar pedido y enviar por WhatsApp 📲"}
+        {submitting ? "Confirmando..." : <>
+          <MessageCircle size={16} /> Confirmar pedido y enviar por WhatsApp
+        </>}
       </button>
       <p className="mt-2 text-center text-xs text-muted">
         Al confirmar, se abrirá WhatsApp con tu comanda y número de orden listo para enviar al restaurante.

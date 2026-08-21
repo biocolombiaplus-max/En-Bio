@@ -61,7 +61,7 @@ export default function DomiciliariosScreen() {
         </ScrollView>
 
         {error && <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text>}
-        <Button title="Enviar postulación por WhatsApp 📲" onPress={handleSubmit} />
+        <Button title="Enviar postulación por WhatsApp" onPress={handleSubmit} />
       </View>
 
       <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.xl, marginBottom: spacing.md }]}>

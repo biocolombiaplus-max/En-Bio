@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { RESTAURANTS, ZONES, formatCOP, buildOrderWhatsAppMessage, whatsAppLink } from "@enbio/shared";
 import type { ZoneName } from "@enbio/pricing";
 import { computeDeliveryFee, distanceBetweenZonesKm } from "@enbio/pricing";
 import { useCart } from "@/lib/cart";
 import { createOrder } from "@/lib/orderStore";
 import { Button } from "@/components/ui";
-import { colors, radius, spacing, typography } from "@/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 
 function isOffPeakHour(date = new Date()) {
   const hour = date.getHours();
@@ -42,7 +43,9 @@ export default function CarritoScreen() {
   if (!restaurant || cart.lines.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text style={{ fontSize: 40 }}>🛒</Text>
+        <View style={styles.emptyIcon}>
+          <Feather name="shopping-bag" size={26} color={colors.muted} />
+        </View>
         <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.md }]}>Tu carrito está vacío</Text>
         <Text style={{ color: colors.muted, marginTop: 4, textAlign: "center" }}>
           Explora los restaurantes aliados y arma tu pedido.
@@ -122,14 +125,15 @@ export default function CarritoScreen() {
 
       {restaurant.offPeakPromo && (
         <View style={[styles.promo, offPeakAvailable ? { borderColor: colors.brandLight } : { opacity: 0.6 }]}>
-          <Text
+          <Feather
+            name={applyOffPeak ? "check-square" : "square"}
+            size={18}
+            color={applyOffPeak ? colors.brandLight : colors.muted}
+            style={{ marginRight: spacing.sm }}
             onPress={() => offPeakAvailable && setApplyOffPeak((v) => !v)}
-            style={{ fontSize: 18, marginRight: spacing.sm }}
-          >
-            {applyOffPeak ? "☑️" : "⬜️"}
-          </Text>
+          />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.foreground, fontWeight: "600" }}>{restaurant.offPeakPromo.label}</Text>
+            <Text style={{ color: colors.foreground, fontFamily: fonts.semibold }}>{restaurant.offPeakPromo.label}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
               {offPeakAvailable ? "¡Disponible ahora! Actívala para tu pedido." : `Válido: ${restaurant.offPeakPromo.windows}`}
             </Text>
@@ -165,7 +169,7 @@ export default function CarritoScreen() {
         <View style={styles.summaryRow}><Text style={styles.summaryLabel}>Subtotal</Text><Text style={styles.summaryValue}>{formatCOP(subtotal)}</Text></View>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Domicilio · ~{distanceKm.toFixed(1)} km</Text>
-          <Text style={styles.summaryValue}>{deliveryFeePreview === 0 ? "Gratis 🎉" : formatCOP(deliveryFeePreview)}</Text>
+          <Text style={styles.summaryValue}>{deliveryFeePreview === 0 ? "Gratis" : formatCOP(deliveryFeePreview)}</Text>
         </View>
         {discountPreview > 0 && (
           <View style={styles.summaryRow}>
@@ -183,7 +187,7 @@ export default function CarritoScreen() {
 
       <View style={{ marginTop: spacing.lg }}>
         <Button
-          title={submitting ? "Confirmando..." : "Confirmar pedido y enviar por WhatsApp 📲"}
+          title={submitting ? "Confirmando..." : "Confirmar pedido y enviar por WhatsApp"}
           onPress={handleConfirm}
           disabled={submitting}
         />
@@ -196,6 +200,7 @@ export default function CarritoScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, backgroundColor: colors.background },
+  emptyIcon: { width: 64, height: 64, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },
   line: {
     flexDirection: "row",
     alignItems: "center",

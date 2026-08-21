@@ -1,5 +1,8 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Clock, Star, Truck } from "lucide-react";
 import { getRestaurantBySlug } from "@/lib/data";
+import { RestaurantMark } from "@/components/RestaurantMark";
 import MenuBrowser from "@/components/MenuBrowser";
 
 export default async function RestaurantPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -9,26 +12,49 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
 
   return (
     <div>
-      <div className={`bg-gradient-to-br p-6 sm:p-10 ${restaurant.cover}`}>
-        <div className="mx-auto flex max-w-6xl items-center gap-5 px-2">
-          <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-background/90 text-4xl shadow-xl">
-            {restaurant.logo}
-          </span>
-          <div className="text-white">
-            <h1 className="text-2xl font-extrabold sm:text-3xl">{restaurant.name}</h1>
-            <p className="mt-1 text-sm text-white/85">{restaurant.category} · {restaurant.zone}</p>
-            <p className="text-sm text-white/85">{restaurant.address}</p>
-          </div>
-        </div>
+      <div className={`relative h-44 overflow-hidden bg-gradient-to-br sm:h-56 ${restaurant.cover}`}>
+        {restaurant.coverImageUrl ? (
+          <Image src={restaurant.coverImageUrl} alt={restaurant.name} fill sizes="100vw" className="object-cover" priority />
+        ) : (
+          <div
+            className="absolute inset-0 opacity-20"
+            style={{
+              backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)",
+              backgroundSize: "16px 16px",
+            }}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap gap-3 text-sm text-muted">
-          <span className="card px-3 py-1.5">⭐ {restaurant.rating} ({restaurant.reviews} reseñas)</span>
-          <span className="card px-3 py-1.5">⏱ {restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min</span>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* relative z-10: el banner de arriba también es `position: relative`
+            (lo necesita para su overlay absoluto) — sin esto, por las reglas
+            de stacking de CSS un elemento posicionado siempre pinta encima
+            de uno estático sin importar el orden en el DOM, y el banner
+            taparía la mitad del avatar que se le monta encima. */}
+        <div className="relative z-10 -mt-10 flex items-end gap-4 sm:-mt-12">
+          <RestaurantMark restaurant={restaurant} size={84} rounded="rounded-2xl" haloClassName="border-4 border-background" />
+        </div>
+
+        <div className="mt-3">
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{restaurant.name}</h1>
+          <p className="mt-1 text-sm text-muted">{restaurant.category} · {restaurant.zone} · {restaurant.address}</p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted">
+          <span className="card flex items-center gap-1.5 px-3 py-1.5">
+            <Star size={14} className="fill-warning text-warning" strokeWidth={0} />
+            {restaurant.rating} ({restaurant.reviews} reseñas)
+          </span>
+          <span className="card flex items-center gap-1.5 px-3 py-1.5">
+            <Clock size={14} />
+            {restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min
+          </span>
           <span className="card px-3 py-1.5">🕐 {restaurant.openHours}</span>
           {restaurant.freeShippingThreshold && (
-            <span className="card px-3 py-1.5 text-success">
+            <span className="card flex items-center gap-1.5 px-3 py-1.5 text-success">
+              <Truck size={14} />
               Domicilio gratis desde ${new Intl.NumberFormat("es-CO").format(restaurant.freeShippingThreshold)}
             </span>
           )}
@@ -44,7 +70,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
           </div>
         )}
 
-        <div className="mt-6">
+        <div className="mt-6 pb-16">
           <MenuBrowser restaurant={restaurant} />
         </div>
       </div>

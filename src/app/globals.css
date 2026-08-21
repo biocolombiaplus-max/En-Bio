@@ -1,27 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0616;
-  --surface: #150c2a;
-  --surface-alt: #1c1136;
-  --foreground: #f4f1fb;
-  --muted: #b3a6d6;
-  --brand: #9333ea;
-  --brand-light: #c084fc;
-  --brand-dark: #4c1d95;
-  --accent: #e879f9;
+  --background: #0c0812;
+  --background-elevated: #120c1c;
+  --surface: #17101f;
+  --surface-alt: #1f1729;
+  --foreground: #f6f3fb;
+  --muted: #9c8fb2;
+  --muted-2: #6d6284;
+  --brand: #8a3df0;
+  --brand-light: #bb92fb;
+  --brand-dark: #4a1f8f;
+  --accent: #e766d4;
   --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --border: #2c1c4d;
+  --warning: #f5b942;
+  --danger: #f2685f;
+  --border: #241a30;
+  --border-strong: #362647;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-sm: 0 2px 8px -2px rgba(4, 2, 10, 0.5);
+  --shadow-md: 0 12px 28px -10px rgba(4, 2, 10, 0.65);
+  --shadow-lg: 0 24px 60px -20px rgba(4, 2, 10, 0.75);
+  --shadow-glow: 0 14px 32px -12px rgba(138, 61, 240, 0.55);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
   --color-brand: var(--brand);
   --color-brand-light: var(--brand-light);
   --color-brand-dark: var(--brand-dark);
@@ -30,18 +45,30 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-border-strong: var(--border-strong);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 * {
   border-color: var(--border);
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), "Segoe UI", Arial, Helvetica, sans-serif;
+  letter-spacing: -0.011em;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
 ::selection {
@@ -49,8 +76,13 @@ body {
   color: white;
 }
 
+.font-tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .brand-gradient-text {
-  background: linear-gradient(90deg, var(--brand-light), var(--accent));
+  background: linear-gradient(105deg, var(--brand-light), var(--accent) 85%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -59,35 +91,88 @@ body {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-elevated {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* Chip translúcido tipo "glass" para insignias sobre fotos (rating, promo) */
+.chip-glass {
+  background: rgba(12, 8, 18, 0.55);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
 
 .btn-primary {
-  background: linear-gradient(90deg, var(--brand), var(--accent));
+  background: linear-gradient(135deg, var(--brand), #a343e0 60%, var(--accent));
   color: white;
   font-weight: 600;
-  border-radius: 0.75rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 8px 24px -8px rgba(147, 51, 234, 0.6);
+  border-radius: var(--radius-md);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  box-shadow: var(--shadow-glow);
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px -8px rgba(147, 51, 234, 0.75);
+  filter: brightness(1.06);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.96);
 }
 
 .btn-secondary {
   background: var(--surface-alt);
   color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   font-weight: 600;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
 .btn-secondary:hover {
   border-color: var(--brand-light);
   background: var(--surface);
+}
+
+.btn-secondary:active {
+  transform: translateY(1px);
+}
+
+.input-field {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field::placeholder {
+  color: var(--muted-2);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--brand-light);
+  box-shadow: 0 0 0 3px rgba(138, 61, 240, 0.18);
+}
+
+.eyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brand-light);
 }
 
 ::-webkit-scrollbar {
@@ -96,10 +181,25 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--brand-dark);
+  background: var(--border-strong);
   border-radius: 999px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-alt) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
 }
