@@ -54,15 +54,24 @@ export function CartDrawer() {
               <>
                 <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
                   {cart.lines.map((line) => (
-                    <div key={line.menuItemId} className="flex items-center justify-between gap-3">
+                    <div key={line.lineId} className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{line.name}</p>
                         <p className="font-tabular text-xs text-muted">{formatCOP(line.price)} c/u</p>
+                        {Boolean(line.removedIngredients?.length) && (
+                          <p className="mt-0.5 text-[11px] text-danger">Sin: {line.removedIngredients!.join(", ")}</p>
+                        )}
+                        {Boolean(line.selectedExtras?.length) && (
+                          <p className="mt-0.5 text-[11px] text-brand-light">
+                            + {line.selectedExtras!.map((e) => e.name).join(", ")}
+                          </p>
+                        )}
+                        {line.notes && <p className="mt-0.5 text-[11px] italic text-muted-2">&ldquo;{line.notes}&rdquo;</p>}
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           className="btn-secondary flex h-7 w-7 items-center justify-center"
-                          onClick={() => updateQuantity(line.menuItemId, line.quantity - 1)}
+                          onClick={() => updateQuantity(line.lineId, line.quantity - 1)}
                           aria-label="Quitar una unidad"
                         >
                           <Minus size={12} />
@@ -70,14 +79,14 @@ export function CartDrawer() {
                         <span className="font-tabular w-5 text-center text-sm">{line.quantity}</span>
                         <button
                           className="btn-secondary flex h-7 w-7 items-center justify-center"
-                          onClick={() => updateQuantity(line.menuItemId, line.quantity + 1)}
+                          onClick={() => updateQuantity(line.lineId, line.quantity + 1)}
                           aria-label="Agregar una unidad"
                         >
                           <Plus size={12} />
                         </button>
                         <button
                           className="ml-1 text-[11px] text-danger hover:underline"
-                          onClick={() => removeItem(line.menuItemId)}
+                          onClick={() => removeItem(line.lineId)}
                         >
                           Quitar
                         </button>

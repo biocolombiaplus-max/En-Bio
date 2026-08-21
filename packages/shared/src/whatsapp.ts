@@ -8,7 +8,14 @@ import { formatCOP } from "./data";
 export function buildOrderWhatsAppMessage(params: {
   orderNumber: string;
   restaurantName: string;
-  items: { name: string; quantity: number; price: number }[];
+  items: {
+    name: string;
+    quantity: number;
+    price: number;
+    removedIngredients?: string[];
+    selectedExtras?: { name: string; price: number }[];
+    notes?: string;
+  }[];
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -20,7 +27,13 @@ export function buildOrderWhatsAppMessage(params: {
   isFreeReward?: boolean;
 }): string {
   const lines = params.items
-    .map((i) => `• ${i.quantity}x ${i.name} — ${formatCOP(i.price * i.quantity)}`)
+    .map((i) => {
+      const parts = [`• ${i.quantity}x ${i.name} — ${formatCOP(i.price * i.quantity)}`];
+      if (i.removedIngredients?.length) parts.push(`   ❌ Sin: ${i.removedIngredients.join(", ")}`);
+      if (i.selectedExtras?.length) parts.push(`   ➕ Con: ${i.selectedExtras.map((e) => e.name).join(", ")}`);
+      if (i.notes) parts.push(`   📝 Nota: ${i.notes}`);
+      return parts.join("\n");
+    })
     .join("\n");
 
   return [

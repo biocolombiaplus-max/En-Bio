@@ -3,6 +3,11 @@ import type { DriverPlanId } from "@enbio/pricing";
 
 export type { ZoneName, DriverPlanId };
 
+export type MenuItemExtra = {
+  name: string;
+  price: number;
+};
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -14,6 +19,10 @@ export type MenuItem = {
   /** Foto real del plato — cuando está presente, reemplaza el emoji en la UI. */
   imageUrl?: string;
   popular?: boolean;
+  /** Ingredientes que el cliente puede pedir sin (alergias, gustos) — ej. ["Pepinillos", "Cebolla"]. */
+  removableIngredients?: string[];
+  /** Adicionales opcionales con costo extra — ej. { name: "Extra queso", price: 3000 }. */
+  extras?: MenuItemExtra[];
 };
 
 export type Restaurant = {
@@ -58,9 +67,14 @@ export type OrderStatus =
 export type OrderItem = {
   menuItemId: string;
   name: string;
+  /** Precio unitario final: precio base + extras seleccionados. */
   price: number;
   quantity: number;
   notes?: string;
+  /** Ingredientes que el cliente pidió quitar en esta línea. */
+  removedIngredients?: string[];
+  /** Adicionales elegidos en esta línea (ya incluidos en `price`). */
+  selectedExtras?: MenuItemExtra[];
 };
 
 export type Order = {

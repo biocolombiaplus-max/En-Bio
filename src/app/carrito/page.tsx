@@ -68,7 +68,15 @@ export default function CarritoPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           restaurantId: restaurant!.id,
-          items: cart.lines.map((l) => ({ menuItemId: l.menuItemId, name: l.name, price: l.price, quantity: l.quantity })),
+          items: cart.lines.map((l) => ({
+            menuItemId: l.menuItemId,
+            name: l.name,
+            price: l.price,
+            quantity: l.quantity,
+            notes: l.notes,
+            removedIngredients: l.removedIngredients,
+            selectedExtras: l.selectedExtras,
+          })),
           customerName,
           customerPhone,
           address,
@@ -115,15 +123,22 @@ export default function CarritoPage() {
 
       <div className="mt-5 space-y-3">
         {cart.lines.map((line) => (
-          <div key={line.menuItemId} className="card flex items-center justify-between gap-3 p-4">
+          <div key={line.lineId} className="card flex items-start justify-between gap-3 p-4">
             <div>
               <p className="font-medium">{line.name}</p>
               <p className="text-sm text-muted">{formatCOP(line.price)} c/u</p>
+              {Boolean(line.removedIngredients?.length) && (
+                <p className="mt-1 text-xs text-danger">Sin: {line.removedIngredients!.join(", ")}</p>
+              )}
+              {Boolean(line.selectedExtras?.length) && (
+                <p className="mt-1 text-xs text-brand-light">+ {line.selectedExtras!.map((e) => e.name).join(", ")}</p>
+              )}
+              {line.notes && <p className="mt-1 text-xs italic text-muted-2">&ldquo;{line.notes}&rdquo;</p>}
             </div>
             <div className="flex items-center gap-2">
               <button
                 className="btn-secondary flex h-8 w-8 items-center justify-center text-sm"
-                onClick={() => updateQuantity(line.menuItemId, line.quantity - 1)}
+                onClick={() => updateQuantity(line.lineId, line.quantity - 1)}
                 aria-label="Quitar una unidad"
               >
                 <Minus size={14} />
@@ -131,14 +146,14 @@ export default function CarritoPage() {
               <span className="font-tabular w-6 text-center">{line.quantity}</span>
               <button
                 className="btn-secondary flex h-8 w-8 items-center justify-center text-sm"
-                onClick={() => updateQuantity(line.menuItemId, line.quantity + 1)}
+                onClick={() => updateQuantity(line.lineId, line.quantity + 1)}
                 aria-label="Agregar una unidad"
               >
                 <Plus size={14} />
               </button>
               <button
                 className="ml-2 text-xs text-danger hover:underline"
-                onClick={() => removeItem(line.menuItemId)}
+                onClick={() => removeItem(line.lineId)}
               >
                 Quitar
               </button>

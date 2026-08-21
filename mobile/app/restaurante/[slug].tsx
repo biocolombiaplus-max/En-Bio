@@ -4,11 +4,16 @@ import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { getRestaurantBySlug, formatCOP } from "@enbio/shared";
+import { getRestaurantBySlug, formatCOP, type MenuItem } from "@enbio/shared";
 import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 import { Button } from "@/components/ui";
 import { RestaurantMark } from "@/components/RestaurantMark";
+import { ItemCustomizeModal } from "@/components/ItemCustomizeModal";
 import { useCart } from "@/lib/cart";
+
+function isCustomizable(item: MenuItem) {
+  return Boolean(item.removableIngredients?.length || item.extras?.length);
+}
 
 const COVER_GRADIENTS: [string, string][] = [
   ["#7c3aed", "#c026d3"],
@@ -42,6 +47,7 @@ export default function RestaurantDetailScreen() {
     [restaurant]
   );
   const [activeCategory, setActiveCategory] = useState(categories[0]);
+  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
 
   if (!restaurant) {
     return (
@@ -61,6 +67,11 @@ export default function RestaurantDetailScreen() {
   async function handleAdd(itemId: string) {
     const item = restaurant!.menu.find((m) => m.id === itemId);
     if (!item) return;
+
+    if (isCustomizable(item)) {
+      setCustomizingItem(item);
+      return;
+    }
 
     const { switchedRestaurant } = await addItem(restaurant!, item);
     if (switchedRestaurant) {
@@ -159,6 +170,12 @@ export default function RestaurantDetailScreen() {
                     {item.popular && <MaterialCommunityIcons name="fire" size={14} color={colors.warning} />}
                   </View>
                   <Text style={styles.itemDesc} numberOfLines={2}>{item.description}</Text>
+                  {isCustomizable(item) && (
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
+                      <Feather name="sliders" size={11} color={colors.brandLight} />
+                      <Text style={styles.customizableLabel}>Personalizable</Text>
+                    </View>
+                  )}
                   <View style={styles.itemFooter}>
                     {discountedPrice !== null ? (
                       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
@@ -169,8 +186,8 @@ export default function RestaurantDetailScreen() {
                       <Text style={styles.itemPrice}>{formatCOP(item.price)}</Text>
                     )}
                     <Pressable onPress={() => handleAdd(item.id)} style={styles.addButton}>
-                      <Feather name="plus" size={13} color="#fff" />
-                      <Text style={styles.addButtonText}>Agregar</Text>
+                      <Feather name={isCustomizable(item) ? "sliders" : "plus"} size={13} color="#fff" />
+                      <Text style={styles.addButtonText}>{isCustomizable(item) ? "Personalizar" : "Agregar"}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -184,6 +201,15 @@ export default function RestaurantDetailScreen() {
         <View style={styles.floatingBar}>
           <Button title={`Ver carrito (${myItemCount}) →`} onPress={() => router.push("/(tabs)/carrito")} />
         </View>
+      )}
+
+      {customizingItem && (
+        <ItemCustomizeModal
+          restaurant={restaurant}
+          item={customizingItem}
+          visible={Boolean(customizingItem)}
+          onClose={() => setCustomizingItem(null)}
+        />
       )}
     </View>
   );
@@ -248,6 +274,7 @@ const styles = StyleSheet.create({
   itemImageFallback: { backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },
   itemName: { color: colors.foreground, fontFamily: fonts.bold },
   itemDesc: { color: colors.muted, fontSize: 12, marginTop: 2 },
+  customizableLabel: { color: colors.brandLight, fontSize: 11, fontFamily: fonts.semibold },
   itemFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm },
   itemPrice: { color: colors.brandLight, fontFamily: fonts.bold },
   itemPriceStrike: { color: colors.muted2, fontSize: 12, textDecorationLine: "line-through" },

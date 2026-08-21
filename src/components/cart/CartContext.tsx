@@ -1,14 +1,24 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { MenuItem, Restaurant } from "@/lib/types";
+import type { MenuItem, MenuItemExtra, Restaurant } from "@/lib/types";
+
+export type ItemCustomization = {
+  removedIngredients?: string[];
+  selectedExtras?: MenuItemExtra[];
+  notes?: string;
+};
 
 export type CartLine = {
+  lineId: string;
   menuItemId: string;
   name: string;
+  /** Precio unitario final: precio base + extras seleccionados. */
   price: number;
   quantity: number;
   notes?: string;
+  removedIngredients?: string[];
+  selectedExtras?: MenuItemExtra[];
 };
 
 type CartState = {
@@ -20,9 +30,9 @@ type CartState = {
 
 type CartContextValue = {
   cart: CartState;
-  addItem: (restaurant: Restaurant, item: MenuItem) => void;
-  removeItem: (menuItemId: string) => void;
-  updateQuantity: (menuItemId: string, quantity: number) => void;
+  addItem: (restaurant: Restaurant, item: MenuItem, customization?: ItemCustomization, quantity?: number) => void;
+  removeItem: (lineId: string) => void;
+  updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
   itemCount: number;
   subtotal: number;
@@ -41,6 +51,18 @@ const EMPTY_STATE: CartState = {
 };
 
 const STORAGE_KEY = "enbio_cart_v1";
+
+function customizationKey(c?: ItemCustomization): string {
+  return JSON.stringify({
+    r: [...(c?.removedIngredients ?? [])].sort(),
+    e: [...(c?.selectedExtras ?? [])].map((x) => x.name).sort(),
+    n: c?.notes?.trim() ?? "",
+  });
+}
+
+function makeLineId(): string {
+  return `line_${Date.now()}_${Math.round(Math.random() * 100000)}`;
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartState>(EMPTY_STATE);
@@ -64,42 +86,61 @@ export function CartProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
   }, [cart, hydrated]);
 
-  const addItem = (restaurant: Restaurant, item: MenuItem) => {
+  const addItem = (restaurant: Restaurant, item: MenuItem, customization?: ItemCustomization, quantity = 1) => {
     // Abrimos el carrito lateral solo en el primer producto de un pedido
     // nuevo (carrito vacío o cambio de restaurante) — confirma al cliente
     // que su pedido empezó, sin interrumpirlo cada vez que agrega algo más.
     const startingNewOrder = cart.lines.length === 0 || cart.restaurantId !== restaurant.id;
+    const extrasTotal = customization?.selectedExtras?.reduce((sum, e) => sum + e.price, 0) ?? 0;
+    const unitPrice = item.price + extrasTotal;
+    const key = customizationKey(customization);
+
     setCart((prev) => {
       const isDifferentRestaurant = prev.restaurantId && prev.restaurantId !== restaurant.id;
       const base: CartState = isDifferentRestaurant
         ? { restaurantId: restaurant.id, restaurantName: restaurant.name, restaurantSlug: restaurant.slug, lines: [] }
         : { restaurantId: restaurant.id, restaurantName: restaurant.name, restaurantSlug: restaurant.slug, lines: prev.lines };
 
-      const existing = base.lines.find((l) => l.menuItemId === item.id);
+      // Solo se fusiona con una línea existente si el producto Y su
+      // personalización son idénticos — dos hamburguesas con distintos
+      // ingredientes quitados son pedidos distintos, no se pueden sumar.
+      const existing = base.lines.find((l) => l.menuItemId === item.id && customizationKey(l) === key);
       const lines = existing
-        ? base.lines.map((l) => (l.menuItemId === item.id ? { ...l, quantity: l.quantity + 1 } : l))
-        : [...base.lines, { menuItemId: item.id, name: item.name, price: item.price, quantity: 1 }];
+        ? base.lines.map((l) => (l.lineId === existing.lineId ? { ...l, quantity: l.quantity + quantity } : l))
+        : [
+            ...base.lines,
+            {
+              lineId: makeLineId(),
+              menuItemId: item.id,
+              name: item.name,
+              price: unitPrice,
+              quantity,
+              notes: customization?.notes,
+              removedIngredients: customization?.removedIngredients,
+              selectedExtras: customization?.selectedExtras,
+            },
+          ];
 
       return { ...base, lines };
     });
     if (startingNewOrder) openDrawer();
   };
 
-  const removeItem = (menuItemId: string) => {
+  const removeItem = (lineId: string) => {
     setCart((prev) => {
-      const lines = prev.lines.filter((l) => l.menuItemId !== menuItemId);
+      const lines = prev.lines.filter((l) => l.lineId !== lineId);
       return lines.length === 0 ? EMPTY_STATE : { ...prev, lines };
     });
   };
 
-  const updateQuantity = (menuItemId: string, quantity: number) => {
+  const updateQuantity = (lineId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeItem(menuItemId);
+      removeItem(lineId);
       return;
     }
     setCart((prev) => ({
       ...prev,
-      lines: prev.lines.map((l) => (l.menuItemId === menuItemId ? { ...l, quantity } : l)),
+      lines: prev.lines.map((l) => (l.lineId === lineId ? { ...l, quantity } : l)),
     }));
   };
 

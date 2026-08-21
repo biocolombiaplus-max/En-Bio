@@ -3,10 +3,15 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Flame, Plus, Zap } from "lucide-react";
-import type { Restaurant } from "@/lib/types";
+import { Flame, Plus, Sliders, Zap } from "lucide-react";
+import type { MenuItem, Restaurant } from "@/lib/types";
 import { formatCOP } from "@/lib/data";
 import { useCart } from "@/components/cart/CartContext";
+import { ItemCustomizeModal } from "@/components/ItemCustomizeModal";
+
+function isCustomizable(item: MenuItem) {
+  return Boolean(item.removableIngredients?.length || item.extras?.length);
+}
 
 function isOffPeakHour(date = new Date()) {
   const hour = date.getHours();
@@ -21,21 +26,31 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   const { addItem, cart, openDrawer } = useCart();
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
 
   const items = restaurant.menu.filter((m) => m.category === activeCategory);
   const switchingRestaurant = cart.restaurantId && cart.restaurantId !== restaurant.id;
   const promoActiveNow = Boolean(restaurant.offPeakPromo) && isOffPeakHour();
   const discountPercent = restaurant.offPeakPromo?.discountPercent ?? 0;
 
+  function confirmSwitch() {
+    if (!switchingRestaurant) return true;
+    return window.confirm(
+      `Tu carrito tiene productos de ${cart.restaurantName}. ¿Quieres vaciarlo y empezar un pedido nuevo en ${restaurant.name}?`
+    );
+  }
+
   function handleAdd(itemId: string) {
     const item = restaurant.menu.find((m) => m.id === itemId);
     if (!item) return;
-    if (switchingRestaurant) {
-      const confirmed = window.confirm(
-        `Tu carrito tiene productos de ${cart.restaurantName}. ¿Quieres vaciarlo y empezar un pedido nuevo en ${restaurant.name}?`
-      );
-      if (!confirmed) return;
+
+    if (isCustomizable(item)) {
+      if (!confirmSwitch()) return;
+      setCustomizingItem(item);
+      return;
     }
+
+    if (!confirmSwitch()) return;
     addItem(restaurant, item);
     setJustAdded(itemId);
     setTimeout(() => setJustAdded(null), 900);
@@ -103,6 +118,11 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
                   </h4>
                 </div>
                 <p className="mt-0.5 line-clamp-1 text-xs text-muted">{item.description}</p>
+                {isCustomizable(item) && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-brand-light">
+                    <Sliders size={11} /> Personalizable
+                  </span>
+                )}
                 <div className="mt-2 flex items-center justify-between">
                   {discountedPrice !== null ? (
                     <span className="flex items-baseline gap-1.5">
@@ -116,9 +136,11 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
                     onClick={() => handleAdd(item.id)}
                     className={`btn-primary flex items-center gap-1 px-3 py-1.5 text-xs ${justAdded === item.id ? "opacity-70" : ""}`}
                   >
-                    {justAdded === item.id ? "Agregado ✓" : <>
-                      <Plus size={13} strokeWidth={2.5} /> Agregar
-                    </>}
+                    {justAdded === item.id ? "Agregado ✓" : isCustomizable(item) ? (
+                      <><Sliders size={13} strokeWidth={2.5} /> Personalizar</>
+                    ) : (
+                      <><Plus size={13} strokeWidth={2.5} /> Agregar</>
+                    )}
                   </button>
                 </div>
               </div>
@@ -137,6 +159,10 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
         >
           Ver pedido ({cart.lines.reduce((n, l) => n + l.quantity, 0)}) →
         </motion.button>
+      )}
+
+      {customizingItem && (
+        <ItemCustomizeModal restaurant={restaurant} item={customizingItem} onClose={() => setCustomizingItem(null)} />
       )}
     </div>
   );

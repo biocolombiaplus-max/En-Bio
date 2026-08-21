@@ -67,7 +67,15 @@ export default function CarritoScreen() {
     try {
       const order = await createOrder({
         restaurantId: restaurant!.id,
-        items: cart.lines.map((l) => ({ menuItemId: l.menuItemId, name: l.name, price: l.price, quantity: l.quantity })),
+        items: cart.lines.map((l) => ({
+          menuItemId: l.menuItemId,
+          name: l.name,
+          price: l.price,
+          quantity: l.quantity,
+          notes: l.notes,
+          removedIngredients: l.removedIngredients,
+          selectedExtras: l.selectedExtras,
+        })),
         customerName,
         customerPhone,
         address,
@@ -109,16 +117,27 @@ export default function CarritoScreen() {
       <Text style={{ color: colors.muted, marginTop: 2, marginBottom: spacing.md }}>Pedido de {restaurant.name}</Text>
 
       {cart.lines.map((line) => (
-        <View key={line.menuItemId} style={styles.line}>
+        <View key={line.lineId} style={styles.line}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.foreground, fontWeight: "600" }}>{line.name}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>{formatCOP(line.price)} c/u</Text>
+            {Boolean(line.removedIngredients?.length) && (
+              <Text style={{ color: colors.danger, fontSize: 11, marginTop: 2 }}>Sin: {line.removedIngredients!.join(", ")}</Text>
+            )}
+            {Boolean(line.selectedExtras?.length) && (
+              <Text style={{ color: colors.brandLight, fontSize: 11, marginTop: 2 }}>
+                + {line.selectedExtras!.map((e) => e.name).join(", ")}
+              </Text>
+            )}
+            {line.notes && (
+              <Text style={{ color: colors.muted2, fontSize: 11, marginTop: 2, fontStyle: "italic" }}>&ldquo;{line.notes}&rdquo;</Text>
+            )}
           </View>
           <View style={styles.qtyRow}>
-            <Text onPress={() => updateQuantity(line.menuItemId, line.quantity - 1)} style={styles.qtyBtn}>−</Text>
+            <Text onPress={() => updateQuantity(line.lineId, line.quantity - 1)} style={styles.qtyBtn}>−</Text>
             <Text style={{ color: colors.foreground, width: 20, textAlign: "center" }}>{line.quantity}</Text>
-            <Text onPress={() => updateQuantity(line.menuItemId, line.quantity + 1)} style={styles.qtyBtn}>+</Text>
-            <Text onPress={() => removeItem(line.menuItemId)} style={styles.removeBtn}>Quitar</Text>
+            <Text onPress={() => updateQuantity(line.lineId, line.quantity + 1)} style={styles.qtyBtn}>+</Text>
+            <Text onPress={() => removeItem(line.lineId)} style={styles.removeBtn}>Quitar</Text>
           </View>
         </View>
       ))}
@@ -203,7 +222,7 @@ const styles = StyleSheet.create({
   emptyIcon: { width: 64, height: 64, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },
   line: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
