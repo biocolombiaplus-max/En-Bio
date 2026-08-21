@@ -22,7 +22,7 @@ const PANEL_LINKS = [
 
 export default function Header() {
   const pathname = usePathname();
-  const { itemCount } = useCart();
+  const { itemCount, openDrawer } = useCart();
   const [panelOpen, setPanelOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -70,14 +70,14 @@ export default function Header() {
             )}
           </div>
 
-          <Link href="/carrito" className="btn-primary relative flex items-center gap-2 px-3 py-2 text-sm">
+          <button onClick={openDrawer} className="btn-primary relative flex items-center gap-2 px-3 py-2 text-sm">
             <ShoppingCart size={16} /> <span className="hidden sm:inline">Carrito</span>
             {itemCount > 0 && (
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white">
                 {itemCount}
               </span>
             )}
-          </Link>
+          </button>
 
           <button
             className="btn-secondary px-3 py-2 text-sm md:hidden"

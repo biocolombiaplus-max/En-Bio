@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Flame, Plus, Zap } from "lucide-react";
@@ -20,8 +19,7 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
     [restaurant.menu]
   );
   const [activeCategory, setActiveCategory] = useState(categories[0]);
-  const { addItem, cart } = useCart();
-  const router = useRouter();
+  const { addItem, cart, openDrawer } = useCart();
   const [justAdded, setJustAdded] = useState<string | null>(null);
 
   const items = restaurant.menu.filter((m) => m.category === activeCategory);
@@ -130,12 +128,15 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
       </div>
 
       {cart.lines.length > 0 && cart.restaurantId === restaurant.id && (
-        <button
-          onClick={() => router.push("/carrito")}
+        <motion.button
+          initial={{ y: 40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: "spring", damping: 22, stiffness: 260 }}
+          onClick={openDrawer}
           className="btn-primary fixed bottom-5 left-1/2 z-30 -translate-x-1/2 px-6 py-3 text-sm shadow-2xl"
         >
-          Ver carrito ({cart.lines.reduce((n, l) => n + l.quantity, 0)}) →
-        </button>
+          Ver pedido ({cart.lines.reduce((n, l) => n + l.quantity, 0)}) →
+        </motion.button>
       )}
     </div>
   );

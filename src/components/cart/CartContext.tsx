@@ -26,6 +26,9 @@ type CartContextValue = {
   clearCart: () => void;
   itemCount: number;
   subtotal: number;
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -42,6 +45,9 @@ const STORAGE_KEY = "enbio_cart_v1";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartState>(EMPTY_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [isDrawerOpen, setDrawerOpen] = useState(false);
+  const openDrawer = () => setDrawerOpen(true);
+  const closeDrawer = () => setDrawerOpen(false);
 
   useEffect(() => {
     try {
@@ -59,6 +65,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart, hydrated]);
 
   const addItem = (restaurant: Restaurant, item: MenuItem) => {
+    // Abrimos el carrito lateral solo en el primer producto de un pedido
+    // nuevo (carrito vacío o cambio de restaurante) — confirma al cliente
+    // que su pedido empezó, sin interrumpirlo cada vez que agrega algo más.
+    const startingNewOrder = cart.lines.length === 0 || cart.restaurantId !== restaurant.id;
     setCart((prev) => {
       const isDifferentRestaurant = prev.restaurantId && prev.restaurantId !== restaurant.id;
       const base: CartState = isDifferentRestaurant
@@ -72,6 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       return { ...base, lines };
     });
+    if (startingNewOrder) openDrawer();
   };
 
   const removeItem = (menuItemId: string) => {
@@ -105,7 +116,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart.lines]);
 
   return (
-    <CartContext.Provider value={{ cart, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal }}>
+    <CartContext.Provider
+      value={{ cart, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, isDrawerOpen, openDrawer, closeDrawer }}
+    >
       {children}
     </CartContext.Provider>
   );
