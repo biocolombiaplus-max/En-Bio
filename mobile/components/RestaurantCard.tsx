@@ -1,8 +1,9 @@
+import { useEffect, useRef } from "react";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Restaurant } from "@enbio/shared";
 import { colors, fonts, radius, shadow, spacing } from "@/lib/theme";
 import { RestaurantMark } from "./RestaurantMark";
@@ -28,6 +29,21 @@ function hashString(value: string): number {
 export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
   const router = useRouter();
   const [from, to] = COVER_GRADIENTS[hashString(restaurant.id) % COVER_GRADIENTS.length];
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!restaurant.offPeakPromo) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [restaurant.offPeakPromo, pulse]);
+
+  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
 
   return (
     <Pressable
@@ -40,6 +56,14 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
         ) : (
           <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         )}
+
+        {restaurant.offPeakPromo && (
+          <Animated.View style={[styles.offerRibbon, { transform: [{ scale }] }]}>
+            <Feather name="zap" size={11} color="#fff" />
+            <Text style={styles.offerText}>-{restaurant.offPeakPromo.discountPercent}%</Text>
+          </Animated.View>
+        )}
+
         <View style={styles.ratingChip}>
           <Feather name="star" size={11} color={colors.warning} />
           <Text style={styles.ratingText}>{restaurant.rating}</Text>
@@ -60,14 +84,11 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
             <Text style={styles.eta}>{restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min</Text>
           </View>
           {restaurant.offPeakPromo ? (
-            <View style={[styles.badge, { backgroundColor: "rgba(138,61,240,0.18)" }]}>
-              <Feather name="zap" size={10} color={colors.brandLight} />
-              <Text style={[styles.badgeText, { color: colors.brandLight }]}>Promo</Text>
-            </View>
+            <Text style={styles.promoLabel} numberOfLines={1}>{restaurant.offPeakPromo.label}</Text>
           ) : restaurant.freeShippingThreshold ? (
             <View style={[styles.badge, { backgroundColor: "rgba(52,211,153,0.15)" }]}>
               <Feather name="truck" size={10} color={colors.success} />
-              <Text style={[styles.badgeText, { color: colors.success }]}>Gratis</Text>
+              <Text style={[styles.badgeText, { color: colors.success }]}>Domicilio gratis</Text>
             </View>
           ) : null}
         </View>
@@ -87,6 +108,20 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   cover: { height: 120, backgroundColor: colors.surfaceAlt },
+  offerRibbon: {
+    position: "absolute",
+    left: 8,
+    top: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.danger,
+    borderRadius: radius.pill,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    ...shadow.sm,
+  },
+  offerText: { color: "#fff", fontSize: 11, fontFamily: fonts.extrabold, letterSpacing: 0.3 },
   ratingChip: {
     position: "absolute",
     right: 8,
@@ -104,9 +139,10 @@ const styles = StyleSheet.create({
   avatarWrap: { marginTop: -26, marginBottom: spacing.sm },
   name: { color: colors.foreground, fontSize: 16, fontFamily: fonts.bold },
   meta: { color: colors.muted, fontSize: 13, marginTop: 2, fontFamily: fonts.regular },
-  footerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm },
+  footerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm, gap: spacing.sm },
   etaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   eta: { color: colors.muted2, fontSize: 12 },
+  promoLabel: { flex: 1, textAlign: "right", color: colors.danger, fontSize: 11, fontFamily: fonts.semibold },
   badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 4 },
   badgeText: { fontSize: 11, fontFamily: fonts.semibold },
 });

@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { COMPANY_WHATSAPP, ZONES } from "@enbio/shared";
-import type { ZoneName } from "@enbio/pricing";
-import { colors, radius, spacing, typography } from "@/lib/theme";
+import { COMPANY_WHATSAPP, ZONES, RESTAURANTS } from "@enbio/shared";
+import { INTRO_COMMISSION_RATE, COMMISSION_TIERS, type ZoneName } from "@enbio/pricing";
+import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 import { Button, ScreenTitle } from "@/components/ui";
+import { PromoBanner, type PromoSlide } from "@/components/PromoBanner";
+
+const lowestTier = COMMISSION_TIERS[0];
 
 const BENEFITS = [
   { icon: "🆓", title: "Cero costo de afiliación", text: "Publica tu carta completa y empieza a recibir pedidos sin pagar nada por adelantado." },
   { icon: "📊", title: "Comisión más baja que la competencia", text: "Empieza con una comisión de arranque reducida, más baja según tu volumen de pedidos." },
   { icon: "⏰", title: "Activa promos en horas muertas", text: "Tú decides el descuento y el horario para llenar tus pedidos en horas de baja demanda." },
   { icon: "💬", title: "Pedidos directo a tu WhatsApp", text: "La comanda llega lista, con número de orden, ítems y datos del cliente." },
+];
+
+const PROMO_SLIDES: PromoSlide[] = [
+  { icon: "zap", title: `Lanzamiento: ${Math.round(INTRO_COMMISSION_RATE * 100)}% de comisión`, subtitle: "Tus primeros 30 días o 40 pedidos." },
+  { icon: "shopping-bag", title: `${RESTAURANTS.length} restaurantes aliados en En-Bio`, subtitle: `Desde ${Math.round(lowestTier.rate * 100)}% de comisión según volumen.` },
 ];
 
 export default function AliadosScreen() {
@@ -41,7 +49,9 @@ export default function AliadosScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
       <ScreenTitle eyebrow="Para restaurantes de Cúcuta" title="Vende más, sin costo inicial" />
 
-      <View style={styles.form}>
+      <PromoBanner slides={PROMO_SLIDES} intervalMs={4500} />
+
+      <View style={[styles.form, { marginTop: spacing.lg }]}>
         <Text style={styles.formTitle}>Regístrate gratis</Text>
         <TextInput placeholder="Nombre del restaurante" placeholderTextColor={colors.muted} value={restaurantName} onChangeText={setRestaurantName} style={styles.input} />
         <TextInput placeholder="Tipo de comida" placeholderTextColor={colors.muted} value={category} onChangeText={setCategory} style={styles.input} />
@@ -56,7 +66,7 @@ export default function AliadosScreen() {
         </ScrollView>
 
         {error && <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text>}
-        <Button title="Enviar solicitud por WhatsApp" onPress={handleSubmit} />
+        <Button title="Enviar solicitud por WhatsApp" variant="glow" onPress={handleSubmit} />
       </View>
 
       <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.xl, marginBottom: spacing.md }]}>
@@ -66,7 +76,7 @@ export default function AliadosScreen() {
         <View key={b.title} style={styles.benefitCard}>
           <Text style={{ fontSize: 22 }}>{b.icon}</Text>
           <View style={{ flex: 1, marginLeft: spacing.sm }}>
-            <Text style={{ color: colors.foreground, fontWeight: "700" }}>{b.title}</Text>
+            <Text style={{ color: colors.foreground, fontFamily: fonts.bold }}>{b.title}</Text>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{b.text}</Text>
           </View>
         </View>
@@ -84,7 +94,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  formTitle: { color: colors.foreground, fontWeight: "700" },
+  formTitle: { color: colors.foreground, fontFamily: fonts.bold },
   input: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.sm,
@@ -100,7 +110,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radius.pill,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: fonts.semibold,
     overflow: "hidden",
   },
   chipActive: { backgroundColor: colors.brand, color: "#fff" },

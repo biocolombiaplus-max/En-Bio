@@ -26,6 +26,11 @@ function hashString(value: string): number {
   return Math.abs(hash);
 }
 
+function isOffPeakHour(date = new Date()) {
+  const hour = date.getHours();
+  return (hour >= 14 && hour < 17) || (hour >= 21 && hour < 23);
+}
+
 export default function RestaurantDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const restaurant = getRestaurantBySlug(slug ?? "");
@@ -50,6 +55,8 @@ export default function RestaurantDetailScreen() {
   const inMyCart = cart.restaurantId === restaurant.id;
   const myItemCount = cart.lines.reduce((n, l) => n + l.quantity, 0);
   const [from, to] = COVER_GRADIENTS[hashString(restaurant.id) % COVER_GRADIENTS.length];
+  const promoActiveNow = Boolean(restaurant.offPeakPromo) && isOffPeakHour();
+  const discountPercent = restaurant.offPeakPromo?.discountPercent ?? 0;
 
   async function handleAdd(itemId: string) {
     const item = restaurant!.menu.find((m) => m.id === itemId);
@@ -106,11 +113,15 @@ export default function RestaurantDetailScreen() {
         </View>
 
         {restaurant.offPeakPromo && (
-          <View style={styles.promoCard}>
-            <Feather name="clock" size={18} color={colors.brandLight} />
+          <View style={[styles.promoCard, promoActiveNow && styles.promoCardActive]}>
+            <Feather name={promoActiveNow ? "zap" : "clock"} size={18} color={promoActiveNow ? "#fff" : colors.brandLight} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.promoTitle}>{restaurant.offPeakPromo.label}</Text>
-              <Text style={styles.promoSub}>Válido: {restaurant.offPeakPromo.windows}</Text>
+              <Text style={[styles.promoTitle, promoActiveNow && { color: "#fff" }]}>
+                {promoActiveNow ? `¡Activa ahora! -${discountPercent}% en toda la carta` : restaurant.offPeakPromo.label}
+              </Text>
+              <Text style={[styles.promoSub, promoActiveNow && { color: "rgba(255,255,255,0.85)" }]}>
+                Válido: {restaurant.offPeakPromo.windows}
+              </Text>
             </View>
           </View>
         )}
@@ -129,31 +140,43 @@ export default function RestaurantDetailScreen() {
         />
 
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
-          {items.map((item) => (
-            <View key={item.id} style={styles.menuItem}>
-              {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={styles.itemImage} contentFit="cover" />
-              ) : (
-                <View style={[styles.itemImage, styles.itemImageFallback]}>
-                  <Text style={{ fontSize: 26 }}>{item.image}</Text>
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                  <Text style={styles.itemName}>{item.name}</Text>
-                  {item.popular && <MaterialCommunityIcons name="fire" size={14} color={colors.warning} />}
-                </View>
-                <Text style={styles.itemDesc} numberOfLines={2}>{item.description}</Text>
-                <View style={styles.itemFooter}>
-                  <Text style={styles.itemPrice}>{formatCOP(item.price)}</Text>
-                  <Pressable onPress={() => handleAdd(item.id)} style={styles.addButton}>
-                    <Feather name="plus" size={13} color="#fff" />
-                    <Text style={styles.addButtonText}>Agregar</Text>
-                  </Pressable>
+          {items.map((item) => {
+            const discountedPrice = promoActiveNow
+              ? Math.round((item.price * (100 - discountPercent)) / 100)
+              : null;
+            return (
+              <View key={item.id} style={styles.menuItem}>
+                {item.imageUrl ? (
+                  <Image source={{ uri: item.imageUrl }} style={styles.itemImage} contentFit="cover" />
+                ) : (
+                  <View style={[styles.itemImage, styles.itemImageFallback]}>
+                    <Text style={{ fontSize: 26 }}>{item.image}</Text>
+                  </View>
+                )}
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                    <Text style={styles.itemName}>{item.name}</Text>
+                    {item.popular && <MaterialCommunityIcons name="fire" size={14} color={colors.warning} />}
+                  </View>
+                  <Text style={styles.itemDesc} numberOfLines={2}>{item.description}</Text>
+                  <View style={styles.itemFooter}>
+                    {discountedPrice !== null ? (
+                      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
+                        <Text style={styles.itemPriceStrike}>{formatCOP(item.price)}</Text>
+                        <Text style={styles.itemPriceDiscount}>{formatCOP(discountedPrice)}</Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.itemPrice}>{formatCOP(item.price)}</Text>
+                    )}
+                    <Pressable onPress={() => handleAdd(item.id)} style={styles.addButton}>
+                      <Feather name="plus" size={13} color="#fff" />
+                      <Text style={styles.addButtonText}>Agregar</Text>
+                    </Pressable>
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </ScrollView>
 
@@ -197,6 +220,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     padding: spacing.md,
   },
+  promoCardActive: { backgroundColor: colors.danger, borderColor: colors.danger },
   promoTitle: { color: colors.brandLight, fontFamily: fonts.bold },
   promoSub: { color: colors.muted, fontSize: 12, marginTop: 2 },
   tab: {
@@ -226,6 +250,8 @@ const styles = StyleSheet.create({
   itemDesc: { color: colors.muted, fontSize: 12, marginTop: 2 },
   itemFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm },
   itemPrice: { color: colors.brandLight, fontFamily: fonts.bold },
+  itemPriceStrike: { color: colors.muted2, fontSize: 12, textDecorationLine: "line-through" },
+  itemPriceDiscount: { color: colors.danger, fontFamily: fonts.extrabold, fontSize: 15 },
   addButton: {
     flexDirection: "row",
     alignItems: "center",

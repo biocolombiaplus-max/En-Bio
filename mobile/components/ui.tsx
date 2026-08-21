@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View, type PressableProps, type ViewProps } from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, Pressable, StyleSheet, Text, View, type PressableProps, type ViewProps } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, radius, shadow, spacing, typography } from "@/lib/theme";
 
 export function Card({ style, ...props }: ViewProps) {
@@ -15,7 +17,7 @@ export function Badge({ label, tone = "brand" }: { label: string; tone?: "brand"
   );
 }
 
-type ButtonVariant = "primary" | "secondary";
+type ButtonVariant = "primary" | "secondary" | "glow";
 
 export function Button({
   title,
@@ -24,6 +26,38 @@ export function Button({
   style,
   ...props
 }: PressableProps & { title: string; variant?: ButtonVariant }) {
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (variant !== "glow") return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1300, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 1300, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [variant, pulse]);
+
+  if (variant === "glow") {
+    const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] });
+    return (
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Pressable disabled={disabled} style={({ pressed }) => [disabled && { opacity: 0.5 }, pressed && !disabled && { opacity: 0.85 }, style as object]} {...props}>
+          <LinearGradient
+            colors={[colors.brand, "#a343e0", colors.accent]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.button, shadow.glow]}
+          >
+            <Text style={styles.buttonPrimaryText}>{title}</Text>
+          </LinearGradient>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
     <Pressable
       disabled={disabled}

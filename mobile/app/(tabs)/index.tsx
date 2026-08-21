@@ -3,11 +3,23 @@ import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { RESTAURANTS, ZONES } from "@enbio/shared";
+import { RESTAURANTS, ZONES, DRIVERS } from "@enbio/shared";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { CategoryRail } from "@/components/CategoryRail";
 import { Logo } from "@/components/Logo";
+import { PromoBanner, type PromoSlide } from "@/components/PromoBanner";
+
+const activeDrivers = DRIVERS.filter((d) => d.status !== "desconectado").length;
+
+// Gatillos reales: comisión de introducción tal como está programada en
+// @enbio/pricing, y conteos reales de la base de datos — nunca cifras
+// inventadas.
+const PROMO_SLIDES: PromoSlide[] = [
+  { icon: "zap", title: "Restaurantes nuevos: 5% de comisión de lanzamiento", subtitle: "Tus primeros 30 días o 40 pedidos.", href: "/aliados" },
+  { icon: "navigation", title: `Ya somos ${activeDrivers}+ domiciliarios activos`, subtitle: "Empieza gratis, sin cuota de afiliación.", href: "/domiciliarios" },
+  { icon: "gift", title: "Cada 10 pedidos, el domicilio siguiente es gratis", subtitle: "La fidelidad se acumula sola." },
+];
 
 export default function RestaurantesScreen() {
   const params = useLocalSearchParams<{ categoria?: string }>();
@@ -57,6 +69,10 @@ export default function RestaurantesScreen() {
 
             <View style={styles.categorySection}>
               <CategoryRail />
+            </View>
+
+            <View style={{ marginTop: spacing.lg }}>
+              <PromoBanner slides={PROMO_SLIDES} />
             </View>
 
             <FlatList

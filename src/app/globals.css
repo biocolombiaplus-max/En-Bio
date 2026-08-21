@@ -209,3 +209,66 @@ h3 {
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
 }
+
+/* ---------- CTA "premium": brillo animado + pulso, para los botones que
+   más importa que el ojo encuentre primero (postularse, registrar
+   restaurante). Se desactiva solo si el usuario pidió menos movimiento. ---------- */
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 24px -8px rgba(138, 61, 240, 0.4), 0 0 0 0 rgba(199, 38, 211, 0.35);
+  }
+  50% {
+    box-shadow: 0 14px 32px -8px rgba(138, 61, 240, 0.55), 0 0 0 8px rgba(199, 38, 211, 0);
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--brand), #a343e0 55%, var(--accent));
+  color: white;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  animation: glow-pulse 2.6s ease-in-out infinite;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: sheen-sweep 3.2s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+.btn-glow:hover {
+  transform: translateY(-2px) scale(1.015);
+  filter: brightness(1.08);
+}
+
+.btn-glow:active {
+  transform: translateY(0) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-glow,
+  .btn-glow::after,
+  .skeleton {
+    animation: none;
+  }
+}

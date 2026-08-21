@@ -3,10 +3,16 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Flame, Plus } from "lucide-react";
+import { motion } from "motion/react";
+import { Flame, Plus, Zap } from "lucide-react";
 import type { Restaurant } from "@/lib/types";
 import { formatCOP } from "@/lib/data";
 import { useCart } from "@/components/cart/CartContext";
+
+function isOffPeakHour(date = new Date()) {
+  const hour = date.getHours();
+  return (hour >= 14 && hour < 17) || (hour >= 21 && hour < 23);
+}
 
 export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) {
   const categories = useMemo(
@@ -20,6 +26,8 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
 
   const items = restaurant.menu.filter((m) => m.category === activeCategory);
   const switchingRestaurant = cart.restaurantId && cart.restaurantId !== restaurant.id;
+  const promoActiveNow = Boolean(restaurant.offPeakPromo) && isOffPeakHour();
+  const discountPercent = restaurant.offPeakPromo?.discountPercent ?? 0;
 
   function handleAdd(itemId: string) {
     const item = restaurant.menu.find((m) => m.id === itemId);
@@ -37,6 +45,27 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
 
   return (
     <div>
+      {promoActiveNow && restaurant.offPeakPromo && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4 flex items-center gap-3 overflow-hidden rounded-2xl p-4 text-white"
+          style={{ background: "linear-gradient(110deg, var(--danger), #f97316)" }}
+        >
+          <motion.span
+            animate={{ rotate: [0, -12, 12, 0] }}
+            transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 1.2 }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20"
+          >
+            <Zap size={18} strokeWidth={2.5} />
+          </motion.span>
+          <div>
+            <p className="text-sm font-extrabold">¡Promo activa ahora mismo! -{discountPercent}% en toda la carta</p>
+            <p className="text-xs text-white/85">Válido: {restaurant.offPeakPromo.windows} — actívala al confirmar tu pedido.</p>
+          </div>
+        </motion.div>
+      )}
+
       <div className="flex gap-2 overflow-x-auto pb-2">
         {categories.map((c) => (
           <button
@@ -52,39 +81,52 @@ export default function MenuBrowser({ restaurant }: { restaurant: Restaurant }) 
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {items.map((item) => (
-          <div key={item.id} className="card flex items-center gap-3 p-3.5">
-            {item.imageUrl ? (
-              <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-                <Image src={item.imageUrl} alt={item.name} fill sizes="64px" className="object-cover" />
-              </span>
-            ) : (
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-surface-alt to-surface text-2xl">
-                {item.image}
-              </span>
-            )}
-            <div className="flex-1">
-              <div className="flex items-start justify-between gap-2">
-                <h4 className="font-semibold">
-                  {item.name}
-                  {item.popular && <Flame size={13} className="ml-1 inline-block fill-warning text-warning" />}
-                </h4>
-              </div>
-              <p className="mt-0.5 line-clamp-1 text-xs text-muted">{item.description}</p>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="font-tabular text-sm font-semibold text-brand-light">{formatCOP(item.price)}</span>
-                <button
-                  onClick={() => handleAdd(item.id)}
-                  className={`btn-primary flex items-center gap-1 px-3 py-1.5 text-xs ${justAdded === item.id ? "opacity-70" : ""}`}
-                >
-                  {justAdded === item.id ? "Agregado ✓" : <>
-                    <Plus size={13} strokeWidth={2.5} /> Agregar
-                  </>}
-                </button>
+        {items.map((item) => {
+          const discountedPrice = promoActiveNow
+            ? Math.round((item.price * (100 - discountPercent)) / 100)
+            : null;
+
+          return (
+            <div key={item.id} className="card flex items-center gap-3 p-3.5">
+              {item.imageUrl ? (
+                <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+                  <Image src={item.imageUrl} alt={item.name} fill sizes="64px" className="object-cover" />
+                </span>
+              ) : (
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-surface-alt to-surface text-2xl">
+                  {item.image}
+                </span>
+              )}
+              <div className="flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="font-semibold">
+                    {item.name}
+                    {item.popular && <Flame size={13} className="ml-1 inline-block fill-warning text-warning" />}
+                  </h4>
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted">{item.description}</p>
+                <div className="mt-2 flex items-center justify-between">
+                  {discountedPrice !== null ? (
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="font-tabular text-xs text-muted-2 line-through">{formatCOP(item.price)}</span>
+                      <span className="font-tabular text-sm font-extrabold text-danger">{formatCOP(discountedPrice)}</span>
+                    </span>
+                  ) : (
+                    <span className="font-tabular text-sm font-semibold text-brand-light">{formatCOP(item.price)}</span>
+                  )}
+                  <button
+                    onClick={() => handleAdd(item.id)}
+                    className={`btn-primary flex items-center gap-1 px-3 py-1.5 text-xs ${justAdded === item.id ? "opacity-70" : ""}`}
+                  >
+                    {justAdded === item.id ? "Agregado ✓" : <>
+                      <Plus size={13} strokeWidth={2.5} /> Agregar
+                    </>}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {cart.lines.length > 0 && cart.restaurantId === restaurant.id && (

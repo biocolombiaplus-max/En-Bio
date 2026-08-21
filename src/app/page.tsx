@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   Bike,
@@ -8,15 +10,56 @@ import {
   MessageCircle,
   Package,
   Pill,
+  Rocket,
   Search,
   ShoppingBag,
   Sparkles,
+  Store,
   Stethoscope,
   UtensilsCrossed,
 } from "lucide-react";
-import { RESTAURANTS } from "@/lib/data";
+import { RESTAURANTS, DRIVERS, ZONES } from "@/lib/data";
 import RestaurantCard from "@/components/RestaurantCard";
 import { CategoryRail } from "@/components/CategoryRail";
+import { PromoBanner, type PromoSlide } from "@/components/PromoBanner";
+import { Reveal } from "@/components/Reveal";
+
+const activeDrivers = DRIVERS.filter((d) => d.status !== "desconectado").length;
+
+// Gatillos reales, no inventados: comisión de introducción tal como está
+// programada en @enbio/pricing, y conteos reales de la base de datos
+// (restaurantes, domiciliarios, zonas) — crecen solos a medida que el
+// negocio crece, nunca hay que "actualizar una cifra falsa" a mano.
+const PROMO_SLIDES: PromoSlide[] = [
+  {
+    icon: Rocket,
+    title: "Restaurantes nuevos: 5% de comisión de lanzamiento",
+    subtitle: "Válido tus primeros 30 días o 40 pedidos — luego baja según tu volumen.",
+    href: "/aliados",
+    cta: "Registrar restaurante",
+  },
+  {
+    icon: Bike,
+    title: `Ya somos ${activeDrivers}+ domiciliarios activos en Cúcuta`,
+    subtitle: "Empieza gratis, sin cuota de afiliación, con el plan Arranque.",
+    href: "/domiciliarios",
+    cta: "Quiero postularme",
+  },
+  {
+    icon: Gift,
+    title: "Cada 10 pedidos, el domicilio del siguiente es gratis",
+    subtitle: "La fidelidad se acumula sola, sin cupones que buscar.",
+    href: "/restaurantes",
+    cta: "Pedir ahora",
+  },
+  {
+    icon: Store,
+    title: `${RESTAURANTS.length} restaurantes aliados en ${ZONES.length} zonas de Cúcuta`,
+    subtitle: "Cero costo de afiliación inicial para restaurantes. Sin letra pequeña.",
+    href: "/aliados",
+    cta: "Ver ventajas",
+  },
+];
 
 const SERVICES = [
   { icon: ShoppingBag, label: "Domicilios de comida" },
@@ -79,12 +122,16 @@ export default function Home() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/domiciliarios" className="btn-secondary px-5 py-2.5 text-sm">
-              Quiero ser domiciliario
+            <Link href="/domiciliarios" className="btn-glow px-5 py-2.5 text-sm">
+              Quiero un domicilio
             </Link>
-            <Link href="/aliados" className="btn-secondary px-5 py-2.5 text-sm">
+            <Link href="/aliados" className="btn-glow px-5 py-2.5 text-sm">
               Registrar mi restaurante
             </Link>
+          </div>
+
+          <div className="mt-8">
+            <PromoBanner slides={PROMO_SLIDES} />
           </div>
         </div>
       </section>
@@ -102,57 +149,63 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="text-2xl font-bold">¿Cómo funciona?</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HOW_IT_WORKS.map((step, i) => (
-            <div key={step.title} className="card p-5">
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-alt text-brand-light">
-                  <step.icon size={19} strokeWidth={2} />
-                </span>
-                <span className="font-tabular text-xs text-muted-2">0{i + 1}</span>
+      <Reveal>
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="text-2xl font-bold">¿Cómo funciona?</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS.map((step, i) => (
+              <div key={step.title} className="card p-5 transition-transform hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-alt text-brand-light">
+                    <step.icon size={19} strokeWidth={2} />
+                  </span>
+                  <span className="font-tabular text-xs text-muted-2">0{i + 1}</span>
+                </div>
+                <h3 className="mt-4 font-semibold">{step.title}</h3>
+                <p className="mt-1 text-sm text-muted">{step.text}</p>
               </div>
-              <h3 className="mt-4 font-semibold">{step.title}</h3>
-              <p className="mt-1 text-sm text-muted">{step.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-surface/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-bold">Restaurantes destacados</h2>
-            <Link href="/restaurantes" className="text-sm font-medium text-brand-light hover:underline">
-              Ver todos →
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((r) => (
-              <RestaurantCard key={r.id} restaurant={r} />
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="text-2xl font-bold">Lo que nos hace diferentes</h2>
-        <p className="mt-2 max-w-2xl text-muted">
-          En-Bio no es solo otra app de domicilios: está diseñada para que clientes, restaurantes y domiciliarios ganen todos.
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {DIFFERENTIATORS.map((d) => (
-            <div key={d.title} className="card p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/12 text-brand-light">
-                <d.icon size={19} strokeWidth={2} />
-              </span>
-              <h3 className="mt-4 font-semibold">{d.title}</h3>
-              <p className="mt-1 text-sm text-muted">{d.text}</p>
+      <Reveal>
+        <section className="bg-surface/40 py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex items-end justify-between">
+              <h2 className="text-2xl font-bold">Restaurantes destacados</h2>
+              <Link href="/restaurantes" className="text-sm font-medium text-brand-light hover:underline">
+                Ver todos →
+              </Link>
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((r) => (
+                <RestaurantCard key={r.id} restaurant={r} />
+              ))}
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="text-2xl font-bold">Lo que nos hace diferentes</h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            En-Bio no es solo otra app de domicilios: está diseñada para que clientes, restaurantes y domiciliarios ganen todos.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DIFFERENTIATORS.map((d) => (
+              <div key={d.title} className="card p-5 transition-transform hover:-translate-y-1">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/12 text-brand-light">
+                  <d.icon size={19} strokeWidth={2} />
+                </span>
+                <h3 className="mt-4 font-semibold">{d.title}</h3>
+                <p className="mt-1 text-sm text-muted">{d.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <div className="card-elevated flex flex-col items-center gap-4 overflow-hidden bg-gradient-to-br from-brand-dark/70 via-surface to-surface-alt p-8 text-center sm:flex-row sm:justify-between sm:text-left">
