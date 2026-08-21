@@ -109,7 +109,7 @@ export default function CarritoPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 pb-28 pt-10 sm:px-6 sm:pb-32">
       <h1 className="text-2xl font-extrabold">Tu carrito</h1>
       <p className="text-sm text-muted">Pedido de {restaurant.name}</p>
 
@@ -232,18 +232,31 @@ export default function CarritoPage() {
 
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
-      <button
-        onClick={handleConfirm}
-        disabled={submitting}
-        className="btn-primary mt-5 flex w-full items-center justify-center gap-2 py-3 text-sm disabled:opacity-60"
-      >
-        {submitting ? "Confirmando..." : <>
-          <MessageCircle size={16} /> Confirmar pedido y enviar por WhatsApp
-        </>}
-      </button>
-      <p className="mt-2 text-center text-xs text-muted">
+      <p className="mt-4 text-center text-xs text-muted">
         Al confirmar, se abrirá WhatsApp con tu comanda y número de orden listo para enviar al restaurante.
       </p>
+
+      {/* Barra fija: el total y el botón de confirmar siempre visibles,
+          sin que el cliente tenga que desplazarse hasta el final del
+          formulario para completar el pedido — menos fricción, más
+          pedidos confirmados. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3 sm:px-6">
+          <div className="shrink-0">
+            <p className="text-[11px] text-muted">Total</p>
+            <p className="font-tabular text-lg font-extrabold">{formatCOP(totalPreview)}</p>
+          </div>
+          <button
+            onClick={handleConfirm}
+            disabled={submitting}
+            className="btn-primary flex flex-1 items-center justify-center gap-2 py-3 text-sm disabled:opacity-60"
+          >
+            {submitting ? "Confirmando..." : <>
+              <MessageCircle size={16} /> Confirmar por WhatsApp
+            </>}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

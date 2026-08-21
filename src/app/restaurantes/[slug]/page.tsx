@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Clock, Star, Truck } from "lucide-react";
+import { CalendarClock, Clock, Star, Truck } from "lucide-react";
 import { getRestaurantBySlug } from "@/lib/data";
 import { RestaurantMark } from "@/components/RestaurantMark";
 import MenuBrowser from "@/components/MenuBrowser";
@@ -51,7 +51,10 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
             <Clock size={14} />
             {restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min
           </span>
-          <span className="card px-3 py-1.5">🕐 {restaurant.openHours}</span>
+          <span className="card flex items-center gap-1.5 px-3 py-1.5">
+            <CalendarClock size={14} />
+            {restaurant.openHours}
+          </span>
           {restaurant.freeShippingThreshold && (
             <span className="card flex items-center gap-1.5 px-3 py-1.5 text-success">
               <Truck size={14} />
@@ -62,7 +65,9 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
 
         {restaurant.offPeakPromo && (
           <div className="card mt-4 flex items-center gap-3 border-brand-light/40 bg-brand/10 p-4">
-            <span className="text-2xl">⏰</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand-light">
+              <Clock size={19} strokeWidth={2} />
+            </span>
             <div>
               <p className="font-semibold text-brand-light">{restaurant.offPeakPromo.label}</p>
               <p className="text-sm text-muted">Válido: {restaurant.offPeakPromo.windows}</p>

@@ -47,7 +47,7 @@ export default function Home() {
     <div>
       <section className="relative overflow-hidden">
         <div
-          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full opacity-[0.09] blur-3xl"
           style={{ background: "radial-gradient(circle, var(--brand), transparent 70%)" }}
         />
         <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">

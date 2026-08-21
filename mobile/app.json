@@ -6,8 +6,8 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b0616",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#fbf9fe",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.enbio.app"
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.enbio.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0b0616",
+        "backgroundColor": "#fbf9fe",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

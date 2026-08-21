@@ -2,23 +2,28 @@
  * Mismos tokens de color que la web (src/app/globals.css) para que la
  * marca se vea igual en ambas plataformas. Si cambia la paleta de marca,
  * este es el único archivo que hay que tocar del lado móvil.
+ *
+ * Fondo claro (estilo Rappi/UberEats): un fondo oscuro saturado cansa la
+ * vista en una app de comida y hace que las fotos de platos se vean menos
+ * apetitosas — el morado queda como acento (botones, estados activos,
+ * precios), no como el color dominante de la pantalla.
  */
 export const colors = {
-  background: "#0c0812",
-  surface: "#17101f",
-  surfaceAlt: "#1f1729",
-  foreground: "#f6f3fb",
-  muted: "#9c8fb2",
-  muted2: "#6d6284",
+  background: "#fbf9fe",
+  surface: "#ffffff",
+  surfaceAlt: "#f3eefa",
+  foreground: "#1b1130",
+  muted: "#6e6482",
+  muted2: "#a79cbe",
   brand: "#8a3df0",
-  brandLight: "#bb92fb",
-  brandDark: "#4a1f8f",
-  accent: "#e766d4",
-  success: "#34d399",
-  warning: "#f5b942",
-  danger: "#f2685f",
-  border: "#241a30",
-  borderStrong: "#362647",
+  brandLight: "#7c3aed",
+  brandDark: "#4c1d95",
+  accent: "#c026d3",
+  success: "#16a34a",
+  warning: "#d97706",
+  danger: "#dc2626",
+  border: "#eae3f5",
+  borderStrong: "#d9cbef",
 };
 
 export const spacing = {
@@ -55,7 +60,7 @@ export const typography = {
 };
 
 export const shadow = {
-  sm: { shadowColor: "#040208", shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
-  md: { shadowColor: "#040208", shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  glow: { shadowColor: colors.brand, shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  sm: { shadowColor: "#1e0f3c", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  md: { shadowColor: "#1e0f3c", shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 5 },
+  glow: { shadowColor: colors.brand, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
 };

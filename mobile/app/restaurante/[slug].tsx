@@ -94,7 +94,8 @@ export default function RestaurantDetailScreen() {
             <Text style={styles.infoChipText}>{restaurant.etaMinutes[0]}–{restaurant.etaMinutes[1]} min</Text>
           </View>
           <View style={styles.infoChip}>
-            <Text style={styles.infoChipText}>🕐 {restaurant.openHours}</Text>
+            <MaterialCommunityIcons name="calendar-clock-outline" size={13} color={colors.muted} />
+            <Text style={styles.infoChipText}>{restaurant.openHours}</Text>
           </View>
           {restaurant.freeShippingThreshold && (
             <View style={[styles.infoChip, { backgroundColor: "rgba(52,211,153,0.12)" }]}>
