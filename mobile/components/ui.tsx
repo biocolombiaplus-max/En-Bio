@@ -17,7 +17,15 @@ export function Badge({ label, tone = "brand" }: { label: string; tone?: "brand"
   );
 }
 
-type ButtonVariant = "primary" | "secondary" | "glow";
+type ButtonVariant = "primary" | "secondary" | "glow" | "glow-gold";
+
+// Morado para acciones de domiciliarios, dorado/naranja para acciones de
+// restaurantes — mismo código de colores que la web, para que cada
+// audiencia reconozca su botón de un vistazo.
+const GLOW_GRADIENTS: Record<"glow" | "glow-gold", [string, string, string]> = {
+  glow: [colors.brand, "#a343e0", colors.accent],
+  "glow-gold": ["#f59e0b", "#fb923c", "#f97316"],
+};
 
 export function Button({
   title,
@@ -27,9 +35,10 @@ export function Button({
   ...props
 }: PressableProps & { title: string; variant?: ButtonVariant }) {
   const pulse = useRef(new Animated.Value(0)).current;
+  const isGlow = variant === "glow" || variant === "glow-gold";
 
   useEffect(() => {
-    if (variant !== "glow") return;
+    if (!isGlow) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 1300, useNativeDriver: true }),
@@ -38,18 +47,19 @@ export function Button({
     );
     loop.start();
     return () => loop.stop();
-  }, [variant, pulse]);
+  }, [isGlow, pulse]);
 
-  if (variant === "glow") {
+  if (isGlow) {
     const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] });
+    const glowShadow = variant === "glow-gold" ? { ...shadow.glow, shadowColor: "#f59e0b" } : shadow.glow;
     return (
       <Animated.View style={{ transform: [{ scale }] }}>
         <Pressable disabled={disabled} style={({ pressed }) => [disabled && { opacity: 0.5 }, pressed && !disabled && { opacity: 0.85 }, style as object]} {...props}>
           <LinearGradient
-            colors={[colors.brand, "#a343e0", colors.accent]}
+            colors={GLOW_GRADIENTS[variant]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[styles.button, shadow.glow]}
+            style={[styles.button, glowShadow]}
           >
             <Text style={styles.buttonPrimaryText}>{title}</Text>
           </LinearGradient>

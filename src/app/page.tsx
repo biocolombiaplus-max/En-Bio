@@ -125,7 +125,7 @@ export default function Home() {
             <Link href="/domiciliarios" className="btn-glow px-5 py-2.5 text-sm">
               Quiero un domicilio
             </Link>
-            <Link href="/aliados" className="btn-glow px-5 py-2.5 text-sm">
+            <Link href="/aliados" className="btn-glow-gold px-5 py-2.5 text-sm">
               Registrar mi restaurante
             </Link>
           </div>
@@ -213,7 +213,7 @@ export default function Home() {
             <h3 className="text-xl font-bold">¿Tienes un restaurante en Cúcuta?</h3>
             <p className="mt-1 text-muted">Únete gratis, sin costo de afiliación inicial, y activa promos en tus horas muertas.</p>
           </div>
-          <Link href="/aliados" className="btn-primary shrink-0 px-6 py-3 text-sm">
+          <Link href="/aliados" className="btn-primary-gold shrink-0 px-6 py-3 text-sm">
             Quiero ser aliado
           </Link>
         </div>

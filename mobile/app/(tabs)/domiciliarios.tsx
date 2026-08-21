@@ -5,15 +5,20 @@ import { DRIVER_PLANS, type ZoneName } from "@enbio/pricing";
 import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 import { Button, ScreenTitle } from "@/components/ui";
 import { PromoBanner, type PromoSlide } from "@/components/PromoBanner";
+import { BenefitCard, type Benefit } from "@/components/BenefitCard";
 
 const activeDrivers = DRIVERS.filter((d) => d.status !== "desconectado").length;
 const proTake = Math.round((1 - DRIVER_PLANS.pro.platformShareOfFee) * 100);
 
-const BENEFITS = [
-  { icon: "💰", title: "Comisión justa por entrega", text: "Empieza sin cuota con el plan Arranque Gratis. Pagas solo cuando ya estás generando ingresos." },
-  { icon: "📅", title: "Pago semanal garantizado", text: "Tus ganancias se consignan cada semana, sin retrasos." },
-  { icon: "🔥", title: "Bonos por hora pico y zona", text: "Gana extra en horas de alta demanda y zonas con menos domiciliarios activos." },
-  { icon: "🗺️", title: "Ubicación fácil del cliente", text: "Dirección, punto de referencia y ruta corta, sin perder tiempo llamando." },
+const BENEFITS: Benefit[] = [
+  { icon: { lib: "mci", name: "wallet-outline" }, title: "Comisión justa por entrega", text: "Empiezas sin cuota de afiliación con el plan Arranque Gratis. Pagas solo cuando ya estás generando ingresos." },
+  { icon: { lib: "feather", name: "trending-up" }, title: "Pago semanal garantizado", text: "Tus ganancias se consignan cada semana, sin retrasos ni sorpresas." },
+  { icon: { lib: "feather", name: "target" }, title: "Bonos por hora pico y zona", text: "Gana extra en horas de alta demanda y por cubrir zonas con menos domiciliarios activos." },
+  { icon: { lib: "feather", name: "map-pin" }, title: "Ubicación fácil del cliente", text: "La app te muestra la dirección, el punto de referencia y la ruta más corta, sin perder tiempo llamando." },
+  { icon: { lib: "mci", name: "moped" }, title: "Pedidos garantizados", text: "Con promos en horas valle mantenemos pedidos activos todo el día, no solo en las horas pico." },
+  { icon: { lib: "feather", name: "users" }, title: "Bono por referidos", text: "Invita a otro domiciliario y gana un bono cuando complete sus primeras entregas." },
+  { icon: { lib: "feather", name: "shield" }, title: "Respaldo en caso de imprevistos", text: "Acompañamiento y apoyo de la empresa ante accidentes o novedades en ruta." },
+  { icon: { lib: "feather", name: "gift" }, title: "Sube de nivel", text: "Con más entregas subes a planes con mejores comisiones y prioridad de pedidos." },
 ];
 
 const PROMO_SLIDES: PromoSlide[] = [
@@ -79,13 +84,7 @@ export default function DomiciliariosScreen() {
         ¿Por qué unirte a En-Bio?
       </Text>
       {BENEFITS.map((b) => (
-        <View key={b.title} style={styles.benefitCard}>
-          <Text style={{ fontSize: 22 }}>{b.icon}</Text>
-          <View style={{ flex: 1, marginLeft: spacing.sm }}>
-            <Text style={{ color: colors.foreground, fontFamily: fonts.bold }}>{b.title}</Text>
-            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{b.text}</Text>
-          </View>
-        </View>
+        <BenefitCard key={b.title} benefit={b} />
       ))}
     </ScrollView>
   );
@@ -120,13 +119,4 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   chipActive: { backgroundColor: colors.brand, color: "#fff" },
-  benefitCard: {
-    flexDirection: "row",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
 });

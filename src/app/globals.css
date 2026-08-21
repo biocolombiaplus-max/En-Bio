@@ -117,21 +117,32 @@ h3 {
   border-radius: 999px;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--brand), #a343e0 60%, var(--accent));
+.btn-primary,
+.btn-primary-gold {
   color: white;
   font-weight: 600;
   border-radius: var(--radius-md);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--brand), #a343e0 60%, var(--accent));
   box-shadow: var(--shadow-glow);
 }
 
-.btn-primary:hover {
+.btn-primary-gold {
+  background: linear-gradient(135deg, #f59e0b, #fb923c 55%, #f97316);
+  box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.4);
+}
+
+.btn-primary:hover,
+.btn-primary-gold:hover {
   transform: translateY(-1px);
   filter: brightness(1.06);
 }
 
-.btn-primary:active {
+.btn-primary:active,
+.btn-primary-gold:active {
   transform: translateY(0);
   filter: brightness(0.96);
 }
@@ -234,19 +245,34 @@ h3 {
   }
 }
 
-.btn-glow {
+.btn-glow,
+.btn-glow-gold {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(135deg, var(--brand), #a343e0 55%, var(--accent));
   color: white;
   font-weight: 700;
   border-radius: var(--radius-md);
-  animation: glow-pulse 2.6s ease-in-out infinite;
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-.btn-glow::after {
+/* Morado: botón de reclutamiento de domiciliarios ("Quiero un domicilio").
+   Dorado/naranja: botón de reclutamiento de restaurantes ("Registrar mi
+   restaurante") — colores distintos a propósito, para que cada audiencia
+   reconozca su botón de un vistazo, en toda la app (home, /domiciliarios,
+   /aliados). */
+.btn-glow {
+  background: linear-gradient(135deg, var(--brand), #a343e0 55%, var(--accent));
+  animation: glow-pulse 2.6s ease-in-out infinite;
+}
+
+.btn-glow-gold {
+  background: linear-gradient(135deg, #f59e0b, #fb923c 55%, #f97316);
+  animation: glow-pulse-gold 2.6s ease-in-out infinite;
+}
+
+.btn-glow::after,
+.btn-glow-gold::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -256,18 +282,32 @@ h3 {
   animation-delay: 1s;
 }
 
-.btn-glow:hover {
+.btn-glow:hover,
+.btn-glow-gold:hover {
   transform: translateY(-2px) scale(1.015);
   filter: brightness(1.08);
 }
 
-.btn-glow:active {
+.btn-glow:active,
+.btn-glow-gold:active {
   transform: translateY(0) scale(0.99);
+}
+
+@keyframes glow-pulse-gold {
+  0%,
+  100% {
+    box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.4), 0 0 0 0 rgba(249, 115, 22, 0.35);
+  }
+  50% {
+    box-shadow: 0 14px 32px -8px rgba(245, 158, 11, 0.55), 0 0 0 8px rgba(249, 115, 22, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-glow,
+  .btn-glow-gold,
   .btn-glow::after,
+  .btn-glow-gold::after,
   .skeleton {
     animation: none;
   }

@@ -62,7 +62,7 @@ export default function RestaurantApplyForm() {
         </select>
       </div>
       {error && <p className="text-sm text-danger">{error}</p>}
-      <button onClick={handleSubmit} className="btn-primary w-full py-3 text-sm">
+      <button onClick={handleSubmit} className="btn-primary-gold w-full py-3 text-sm">
         Enviar solicitud por WhatsApp 📲
       </button>
     </div>

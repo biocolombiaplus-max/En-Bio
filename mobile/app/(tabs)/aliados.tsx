@@ -5,14 +5,19 @@ import { INTRO_COMMISSION_RATE, COMMISSION_TIERS, type ZoneName } from "@enbio/p
 import { colors, fonts, radius, spacing, typography } from "@/lib/theme";
 import { Button, ScreenTitle } from "@/components/ui";
 import { PromoBanner, type PromoSlide } from "@/components/PromoBanner";
+import { BenefitCard, type Benefit } from "@/components/BenefitCard";
 
 const lowestTier = COMMISSION_TIERS[0];
+const GOLD_TINT = "#f59e0b";
+const GOLD_TINT_BG = "rgba(245,158,11,0.14)";
 
-const BENEFITS = [
-  { icon: "🆓", title: "Cero costo de afiliación", text: "Publica tu carta completa y empieza a recibir pedidos sin pagar nada por adelantado." },
-  { icon: "📊", title: "Comisión más baja que la competencia", text: "Empieza con una comisión de arranque reducida, más baja según tu volumen de pedidos." },
-  { icon: "⏰", title: "Activa promos en horas muertas", text: "Tú decides el descuento y el horario para llenar tus pedidos en horas de baja demanda." },
-  { icon: "💬", title: "Pedidos directo a tu WhatsApp", text: "La comanda llega lista, con número de orden, ítems y datos del cliente." },
+const BENEFITS: Benefit[] = [
+  { icon: { lib: "mci", name: "rocket-launch-outline" }, title: "Cero costo de afiliación", text: "Publica tu carta completa y empieza a recibir pedidos sin pagar nada por adelantado." },
+  { icon: { lib: "feather", name: "percent" }, title: "Comisión más baja que la competencia", text: "Empieza con una comisión de arranque reducida y baja aún más según tu volumen de pedidos." },
+  { icon: { lib: "feather", name: "zap" }, title: "Activa promos en horas muertas", text: "Tú decides el descuento y el horario. Llenamos tus mesas virtuales cuando menos pedidos tienes." },
+  { icon: { lib: "feather", name: "message-circle" }, title: "Pedidos directo a tu WhatsApp", text: "La comanda llega lista, con número de orden, ítems y datos del cliente. Cero apps nuevas que aprender." },
+  { icon: { lib: "feather", name: "trending-up" }, title: "Panel con tus ventas", text: "Ve tus pedidos, productos más vendidos y horarios de mayor demanda en tiempo real." },
+  { icon: { lib: "mci", name: "handshake-outline" }, title: "Soporte cercano", text: "Un equipo local en Cúcuta acompañando tu crecimiento, no un call center genérico." },
 ];
 
 const PROMO_SLIDES: PromoSlide[] = [
@@ -66,20 +71,14 @@ export default function AliadosScreen() {
         </ScrollView>
 
         {error && <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text>}
-        <Button title="Enviar solicitud por WhatsApp" variant="glow" onPress={handleSubmit} />
+        <Button title="Enviar solicitud por WhatsApp" variant="glow-gold" onPress={handleSubmit} />
       </View>
 
       <Text style={[typography.h2, { color: colors.foreground, marginTop: spacing.xl, marginBottom: spacing.md }]}>
         Ventajas de ser aliado En-Bio
       </Text>
       {BENEFITS.map((b) => (
-        <View key={b.title} style={styles.benefitCard}>
-          <Text style={{ fontSize: 22 }}>{b.icon}</Text>
-          <View style={{ flex: 1, marginLeft: spacing.sm }}>
-            <Text style={{ color: colors.foreground, fontFamily: fonts.bold }}>{b.title}</Text>
-            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{b.text}</Text>
-          </View>
-        </View>
+        <BenefitCard key={b.title} benefit={b} tint={GOLD_TINT} tintBg={GOLD_TINT_BG} />
       ))}
     </ScrollView>
   );
@@ -114,13 +113,4 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   chipActive: { backgroundColor: colors.brand, color: "#fff" },
-  benefitCard: {
-    flexDirection: "row",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
 });

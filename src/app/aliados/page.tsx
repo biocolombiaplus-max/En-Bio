@@ -59,7 +59,7 @@ export default function AliadosPage() {
               Únete a En-Bio y llena tus horas muertas con promos automáticas, recibe pedidos directo a tu WhatsApp
               con número de orden y crece con comisiones más bajas que las plataformas tradicionales.
             </p>
-            <a href="#registro" className="btn-glow mt-6 inline-block px-6 py-3 text-sm">
+            <a href="#registro" className="btn-glow-gold mt-6 inline-block px-6 py-3 text-sm">
               Quiero ser aliado
             </a>
 
@@ -111,7 +111,7 @@ export default function AliadosPage() {
       <section className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6">
         <h2 className="text-2xl font-bold">¿Listo para vender más?</h2>
         <p className="mt-2 text-muted">Regístrate hoy y publica tu carta esta misma semana.</p>
-        <a href="#registro" className="btn-glow mt-6 inline-block px-6 py-3 text-sm">
+        <a href="#registro" className="btn-glow-gold mt-6 inline-block px-6 py-3 text-sm">
           Registrar mi restaurante
         </a>
       </section>
