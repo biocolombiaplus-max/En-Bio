@@ -50,14 +50,14 @@ export default function RestaurantApplyForm() {
         onChange={(e) => setContactName(e.target.value)}
         className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <input
           placeholder="Celular / WhatsApp"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
+          className="min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-light"
         />
-        <select value={zone} onChange={(e) => setZone(e.target.value as ZoneName)} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
+        <select value={zone} onChange={(e) => setZone(e.target.value as ZoneName)} className="min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none">
           {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
       </div>

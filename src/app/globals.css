@@ -62,6 +62,12 @@
 
 html {
   color-scheme: light;
+  /* Nunca debe haber scroll lateral: es lo primero que rompe la ilusión de
+     "app" en un navegador. Esto es una red de seguridad además de arreglar
+     la causa raíz (ver RestaurantApplyForm/DriverApplyForm) — si algún
+     elemento futuro se pasa de ancho, se recorta en vez de forzar scroll. */
+  overflow-x: hidden;
+  width: 100%;
 }
 
 body {
@@ -69,6 +75,17 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), "Segoe UI", Arial, Helvetica, sans-serif;
   letter-spacing: -0.011em;
+  overflow-x: hidden;
+  width: 100%;
+  /* Sensación de app nativa en el navegador móvil: sin el rebote elástico
+     de "jalar para recargar" y sin el flash gris al tocar botones/links. */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 h1,
@@ -171,6 +188,20 @@ h3 {
   border-radius: var(--radius-md);
   color: var(--foreground);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Red de seguridad general: un <select> nativo no se encoge por su cuenta
+   dentro de un grid/flex (su min-content puede ser más ancho que la
+   columna), y eso es justo lo que rompía la página en celulares angostos
+   (ver RestaurantApplyForm/DriverApplyForm). Aplica a cualquier input o
+   select futuro, tenga o no la clase .input-field. */
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .input-field::placeholder {

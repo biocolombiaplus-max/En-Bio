@@ -18,10 +18,28 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const SITE_URL = "https://en-bio-brown.vercel.app";
+const TITLE = "En-Bio | Mucho más que domicilios";
+const DESCRIPTION =
+  "En-Bio es la plataforma de domicilios de Cúcuta: pide comida, sigue tu pedido en tiempo real y confírmalo directo por WhatsApp con el restaurante.";
+
 export const metadata: Metadata = {
-  title: "En-Bio | Mucho más que domicilios",
-  description:
-    "En-Bio es la plataforma de domicilios de Cúcuta: pide comida, sigue tu pedido en tiempo real y confírmalo directo por WhatsApp con el restaurante.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: SITE_URL,
+    siteName: "En-Bio",
+    locale: "es_CO",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
